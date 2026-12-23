@@ -7,8 +7,21 @@
     <generator>Hugo -- 0.152.2</generator>
     <language>en</language>
     <copyright>L0x1c</copyright>
-    <lastBuildDate>Thu, 02 Jul 2026 06:15:00 +0800</lastBuildDate>
+    <lastBuildDate>Sun, 01 Nov 2026 22:32:09 +0800</lastBuildDate>
     <atom:link href="https://l0x1c.com/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Linear Algebra</title>
+      <link>https://l0x1c.com/posts/linear-algebra/</link>
+      <pubDate>Sun, 01 Nov 2026 22:32:09 +0800</pubDate>
+      <guid>https://l0x1c.com/posts/linear-algebra/</guid>
+      <description>&lt;h1 id=&#34;essence-of-linear-algebra-3blue1brown&#34;&gt;Essence of Linear Algebra (3Blue1Brown)&lt;/h1&gt;
+&lt;p&gt;课程链接：&lt;a href=&#34;https://www.youtube.com/watch?v=fNk_zzaMoSs&amp;amp;list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab&#34;&gt;Essence of Linear Algebra Playlist&lt;/a&gt;&lt;/p&gt;
+&lt;h2 id=&#34;01-向量究竟是什么&#34;&gt;01. 向量究竟是什么&lt;/h2&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&amp;ldquo;The introduction of numbers as coordinates is an act of violence.&amp;rdquo; — Hermann Weyl&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;这一节开头引用了外尔的这句话：空间里的几何对象本来和数字没关系，坐标系其实是我们硬贴上去的一张网格&lt;/p&gt;</description>
+    </item>
     <item>
       <title>A Friendly Introduction to Number Theory 学习笔记</title>
       <link>https://l0x1c.com/posts/a-friendly-introduction-to-number-theory/</link>
@@ -82,6 +95,18 @@ ida（ 远程调试 ），keypatch 插件
 cemu 做辅助支持 : &lt;a href=&#34;https://github.com/hugsy/cemu&#34;&gt;https://github.com/hugsy/cemu&lt;/a&gt;&lt;/p&gt;</description>
     </item>
     <item>
+      <title>Frida 学习笔记</title>
+      <link>https://l0x1c.com/posts/frida-%E5%AD%A6%E4%B9%A0/</link>
+      <pubDate>Thu, 25 Sep 2025 07:00:00 +0800</pubDate>
+      <guid>https://l0x1c.com/posts/frida-%E5%AD%A6%E4%B9%A0/</guid>
+      <description>&lt;h1 id=&#34;day-1&#34;&gt;Day 1&lt;/h1&gt;
+&lt;p&gt;其实理解主要和&lt;code&gt;windows&lt;/code&gt;上的&lt;code&gt;hook&lt;/code&gt;是一样的，主要会方便许多&lt;/p&gt;
+&lt;p&gt;安装frida就是&lt;/p&gt;
+&lt;div class=&#34;listing&#34; data-lang=&#34;zsh&#34;&gt;&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; class=&#34;chroma&#34;&gt;&lt;code class=&#34;language-zsh&#34; data-lang=&#34;zsh&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;pip install frida
+&lt;/span&gt;&lt;/span&gt;&lt;span class=&#34;line&#34;&gt;&lt;span class=&#34;cl&#34;&gt;pip install frida-tools&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;p&gt;选择对应版本的&lt;code&gt;frida server&lt;/code&gt;然后可以传到手机中&lt;/p&gt;</description>
+    </item>
+    <item>
       <title>内存管理</title>
       <link>https://l0x1c.com/posts/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86/</link>
       <pubDate>Mon, 09 Jun 2025 22:32:09 +0800</pubDate>
@@ -139,6 +164,13 @@ cemu 做辅助支持 : &lt;a href=&#34;https://github.com/hugsy/cemu&#34;&gt;htt
 直接打开process explorer, 可以发现进程的&lt;code&gt;Protection&lt;/code&gt;属性变成了&lt;code&gt;PsProtectedSignerWinTcb-Light&lt;/code&gt;, 这里的保护和今年的腾讯游戏安全初赛的那个是一样的&lt;code&gt;PPL&lt;/code&gt;
 &lt;span class=&#34;figure&#34;&gt;&lt;a href=&#34;https://l0x1c.com/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-3.png&#34; aria-label=&#34;Open image&#34;&gt;&lt;img src=&#34;https://l0x1c.com/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-3.png&#34; alt=&#34;&#34; width=&#34;1631&#34; height=&#34;594&#34; loading=&#34;lazy&#34; decoding=&#34;async&#34;&gt;&lt;/a&gt;&lt;span class=&#34;figcaption&#34;&gt;&lt;/span&gt;&lt;/span&gt;
 直接&lt;code&gt;windbg&lt;/code&gt;看一下进程的&lt;code&gt;EPROCESS&lt;/code&gt;结构, 可以看到&lt;code&gt;Protection&lt;/code&gt;为&lt;code&gt;0x61 -&amp;gt; 0110 0001b&lt;/code&gt;, 可以看到修改的为&lt;code&gt;PsProtectedTypeProtectedLight&lt;/code&gt;,&lt;code&gt;PsProtectedSignerWinTcb&lt;/code&gt;&lt;/p&gt;</description>
+    </item>
+    <item>
+      <title>CS50P</title>
+      <link>https://l0x1c.com/posts/cs50p/</link>
+      <pubDate>Wed, 01 Jan 2020 22:32:09 +0800</pubDate>
+      <guid>https://l0x1c.com/posts/cs50p/</guid>
+      <description>This post is password protected.</description>
     </item>
   </channel>
 </rss>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+
+<title>Linear Algebra | L0x1c&#39;s Blog</title>
+<meta name="description" content="Essence of Linear Algebra (3Blue1Brown) 课程链接：Essence of Linear Algebra Playlist
+01. 向量究竟是什么 “The introduction of numbers as coordinates is an act of violence.” …">
+<meta name="author" content="L0x1c">
+<link rel="canonical" href="https://l0x1c.com/posts/linear-algebra/">
+<script>
+  (function () {
+    var theme = "light";
+    try { theme = localStorage.getItem("theme") || theme; } catch (e) {}
+    if (theme === "auto") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+
+<link rel="preload" href="/fonts/stix-two-text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/academic.min.25f533783bf9e2b6973352741aa6aac622a5a9384b80884cf1b0b51b0f3edbb2.css" integrity="sha256-JfUzeDv54raXM1J0GqaqxiKlqThLgIhM8bC1Gw8&#43;27I=" crossorigin="anonymous">
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" integrity="sha384-zh0CIslj+VczCZtlzBcjt5ppRcsAmDnRem7ESsYwWwg3m/OaJ2l4x7YBZl9Kxxib" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js" integrity="sha384-Rma6DA2IPUwhNxmrB/7S3Tno0YY7sFu9WSYMCuulLhIqYSGZ2gKCJWIqhBWqMQfh" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
+<script>
+  
+  function renderMath(element) {
+    if (typeof renderMathInElement !== "function") return;
+    renderMathInElement(element, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\[", right: "\\]", display: true},
+        {left: "$", right: "$", display: false},
+        {left: "\\(", right: "\\)", display: false}
+      ],
+      throwOnError: false
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function() { renderMath(document.body); });
+</script>
+<meta property="og:title" content="Linear Algebra" />
+<meta property="og:description" content="Essence of Linear Algebra (3Blue1Brown)
+课程链接：Essence of Linear Algebra Playlist
+01. 向量究竟是什么
+
+&ldquo;The introduction of numbers as coordinates is an act of violence.&rdquo; — Hermann Weyl
+
+这一节开头引用了外尔的这句话：空间里的几何对象本来和数字没关系，坐标系其实是我们硬贴上去的一张网格" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://l0x1c.com/posts/linear-algebra/" />
+<meta property="og:image" content="https://l0x1c.com/images/papermod-cover.png" />
+<meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-11-01T22:32:09+08:00" />
+<meta property="article:modified_time" content="2026-11-01T22:32:09+08:00" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://l0x1c.com/images/papermod-cover.png" />
+<meta name="twitter:title" content="Linear Algebra"/>
+<meta name="twitter:description" content="Essence of Linear Algebra (3Blue1Brown)
+课程链接：Essence of Linear Algebra Playlist
+01. 向量究竟是什么
+
+&ldquo;The introduction of numbers as coordinates is an act of violence.&rdquo; — Hermann Weyl
+
+这一节开头引用了外尔的这句话：空间里的几何对象本来和数字没关系，坐标系其实是我们硬贴上去的一张网格"/>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://l0x1c.com/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Linear Algebra",
+      "item": "https://l0x1c.com/posts/linear-algebra/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Linear Algebra",
+  "name": "Linear Algebra",
+  "description": "Essence of Linear Algebra (3Blue1Brown) 课程链接：Essence of Linear Algebra Playlist\n01. 向量究竟是什么 \u0026ldquo;The introduction of numbers as coordinates is an act of violence.\u0026rdquo; — Hermann Weyl\n这一节开头引用了外尔的这句话：空间里的几何对象本来和数字没关系，坐标系其实是我们硬贴上去的一张网格\n",
+  "keywords": [
+    
+  ],
+  "articleBody": "Essence of Linear Algebra (3Blue1Brown) 课程链接：Essence of Linear Algebra Playlist\n01. 向量究竟是什么 “The introduction of numbers as coordinates is an act of violence.” — Hermann Weyl\n这一节开头引用了外尔的这句话：空间里的几何对象本来和数字没关系，坐标系其实是我们硬贴上去的一张网格\n看待向量的三种视角 不同学科里，大家对“向量（Vector）”的第一反应不太一样：\nThree Perspectives of a Vector 物理视角：空间中的箭头。只要长度和方向不变，把箭头平移到空间里的任何位置，它都还是同一个向量。平面里的是二维向量，立体空间里的是三维向量 计算机 / 数据视角：有序的数字列表，比如做房价分析时，只看面积和价格，一套房子就能写成 $\\begin{bmatrix} 2600 \\\\ 300000 \\end{bmatrix}$。在这里“向量”基本就是列表（list）的别名，关键在于顺序不能乱——面积和房价互换含义就全变了，列表有几个数，向量就是几维 数学视角：最抽象也最通用。数学家不在乎它到底是个箭头还是数组，只要一类对象能合理地定义相加（$\\vec{v} + \\vec{w}$）和数乘（$c \\cdot \\vec{v}$），都可以当成向量来研究。 用坐标系把箭头翻译成数字 物理里的箭头到处都可以放，但在线性代数里，我们通常会做一个统一约定：把向量的起点（尾部）固定在原点 $(0, 0)$ 上\nCoordinates as Movement Instructions起点锁死在原点之后，每个箭头就和一组坐标一一对应了。理解坐标最直观的办法，是把它当成从原点出发的行走指令：\n比如二维平面 $\\mathbb{R}^2$ 里的 $\\vec{v} = \\begin{bmatrix} -2 \\\\ 3 \\end{bmatrix}$：第一个数 $-2$ 表示沿 $x$ 轴向左走 $2$ 格，第二个数 $3$ 表示再向上走 $3$ 格。 写法习惯：为了和平面上的点 $(-2, 3)$ 区分开，向量一般用方括号竖着写成 $\\begin{bmatrix} -2 \\\\ 3 \\end{bmatrix}$（行内写不开时也会记作 $[-2, 3]^T$） 放到三维空间 $\\mathbb{R}^3$ 里也一样，多加一条垂直的 $z$ 轴，每个向量变成三个数，比如 $\\vec{w} = \\begin{bmatrix} 2 \\\\ 1 \\\\ 3 \\end{bmatrix}$，依次对应沿 $x$、$y$、$z$ 轴走几步 向量加法：首尾相接 = 分量相加 线性代数里最基础的运算就两个：向量加法和向量数乘。几乎后面所有概念都是从这两个运算长出来的\nVector Addition把 $\\vec{v}$ 和 $\\vec{w}$ 相加时，几何上的做法是保持 $\\vec{v}$ 在原点不动，把 $\\vec{w}$ 平移过去，让它的尾部接在 $\\vec{v}$ 的箭头上（Tip-to-Tail），再从原点直接连到新的终点，得到的箭头就是 $\\vec{v} + \\vec{w}$\n把每个向量想成一段位移：\n一维数轴上算 $2 + 5 = 7$，本质就是先向右走 $2$ 步，再从落点接着向右走 $5$ 步，合起来等于直接走 $7$ 步 二维里完全一样：先走 $\\vec{v} = \\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix}$（右 $1$、上 $2$），再接着走 $\\vec{w} = \\begin{bmatrix} 3 \\\\ -1 \\end{bmatrix}$（右 $3$、下 $1$） 把水平和竖直分开算总位移，立刻就能看出为什么几何上的“首尾相接”刚好等价于代数上的“对应分量相加”：\n$$\\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix} + \\begin{bmatrix} 3 \\\\ -1 \\end{bmatrix} = \\begin{bmatrix} 1 + 3 \\\\ 2 + (-1) \\end{bmatrix} = \\begin{bmatrix} 4 \\\\ 1 \\end{bmatrix}$$一般形式：\n$$\\begin{bmatrix} x_1 \\\\ y_1 \\end{bmatrix} + \\begin{bmatrix} x_2 \\\\ y_2 \\end{bmatrix} = \\begin{bmatrix} x_1 + x_2 \\\\ y_1 + y_2 \\end{bmatrix}$$向量数乘：拉伸、压缩与反向 用一个普通数字去乘一个向量，几何上就是沿着它原本所在的直线做缩放（Scaling）：\nScalar Multiplication以 $\\vec{v} = \\begin{bmatrix} 2 \\\\ 1 \\end{bmatrix}$ 为例：\n乘以 $2$：方向不变，长度拉长到原来的 $2$ 倍，得到 $\\begin{bmatrix} 4 \\\\ 2 \\end{bmatrix}$ 乘以 $\\frac{1}{3}$：方向不变，压缩成原来的 $\\frac{1}{3}$，得到 $\\begin{bmatrix} 2/3 \\\\ 1/3 \\end{bmatrix}$ 乘以 $-1.8$：负号先把箭头翻转 $180^\\circ$ 指向反方向，再拉长到 $1.8$ 倍，得到 $\\begin{bmatrix} -3.6 \\\\ -1.8 \\end{bmatrix}$ 乘以 $0$：缩回原点，变成零向量 $\\begin{bmatrix} 0 \\\\ 0 \\end{bmatrix}$。 英文里缩放向量的动作叫 Scaling，用来缩放向量的那个数自然就叫 Scalar（标量） 在线性代数里，单个数字几乎一直在干缩放向量的活，所以“数字”和“标量”基本可以混用\n落到坐标计算上也很直接，每个分量分别乘以这个标量就行：\n$$c \\begin{bmatrix} x \\\\ y \\end{bmatrix} = \\begin{bmatrix} cx \\\\ cy \\end{bmatrix}$$这一节真正想建立的观念 3Blue1Brown 结尾那句话：线性代数真正的威力，不在于单独选几何视角还是数字视角，而在于能在两者之间来回翻译 那么世纪上做数据分析或 AI 时，它能把一堆数字列表翻译成空间里的几何结构来思考；做物理或图形学时，它又能把空间里的运动和变化翻译成数组交给计算机去算\n02. 线性组合. 张成的空间与基 “Mathematics requires a small dose, not of genius, but of an imaginative freedom which, in a larger dose, would be insanity.” — Angus K. Rodgers\n换个眼光看坐标：坐标其实是标量 第一节里我们把坐标看作“沿坐标轴走几步”，这一节要换一个更有力的看法：把坐标看成用来缩放基向量的标量。\n在二维 $xy$ 坐标系里，有两个特别的基础向量，叫做标准基向量（Basis Vectors）：\n$\\hat{i} = \\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix}$：沿 $x$ 轴正方向、长度为 $1$ 的单位向量 $\\hat{j} = \\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix}$：沿 $y$ 轴正方向、长度为 $1$ 的单位向量 当你看到向量 $\\vec{v} = \\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}$ 时，可以把它理解成：拿 $3$ 去缩放 $\\hat{i}$，拿 $-2$ 去缩放 $\\hat{j}$，再把两个缩放后的向量加起来：\n$$\\vec{v} = \\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix} = 3\\hat{i} + (-2)\\hat{j}$$Basis Vectors and Linear Combination这里藏着一个很关键的观念：其实我们完全可以选另一对不同的基向量。只要基向量换了，同样一组数字 $\\begin{bmatrix} 3 \\\\ -2 \\end{bmatrix}$ 就会指向空间里完全不同的向量。所以任何用数字描述向量的坐标，背后都隐含着对“基向量”的选择。\n线性组合（Linear Combination） 把两个向量 $\\vec{v}$ 和 $\\vec{w}$ 各自乘以一个标量再相加，得到的就是它们的线性组合：\n$$a\\vec{v} + b\\vec{w}$$为什么带一个“线性（Linear）”？因为如果固定其中一个标量（比如固定 $a$），只让另一个标量 $b$ 自由变化，合成向量的终点画出来的刚好是一条直线。\n张成的空间（Span） 让 $a$ 和 $b$ 跑遍所有实数，所有能通过 $a\\vec{v} + b\\vec{w}$ 组合出来的向量集合，叫做 $\\vec{v}$ 和 $\\vec{w}$ 张成的空间（Span）。说白了就是：只靠加法和数乘这两个动作，这组向量能帮你到达空间里的哪些地方？\nSpan of Two Vectors in 2D在二维平面 $\\mathbb{R}^2$ 里，两个向量张成的空间只有三种可能：\n不共线（一般情况）：能到达整个二维平面 $\\mathbb{R}^2$ 里的任意一点 共线（落在同一条过原点的直线上）：不管怎么缩放相加，终点都被锁死在这条直线上 两个都是零向量：寸步难行，只能停在原点 $(0, 0)$ 三维里的张成空间、线性相关与基 把视角拉到三维空间 $\\mathbb{R}^3$，概念就更立体了：\n两个不共线的三维向量，张成的是一个过原点的二维平面 再加入第三个向量 $\\vec{u}$，就会分出两种截然不同的情况： Linear Dependence vs. Independence in R3 线性相关（Linearly Dependent）：如果 $\\vec{u}$ 刚好躺在前两个向量张成的平面里，它能写成 $\\vec{u} = a\\vec{v} + b\\vec{w}$，属于多余的向量——就算把它删掉，张成的空间也不会变小（还是那个二维平面） 线性无关（Linearly Independent）：如果 $\\vec{u}$ 指向平面之外，它就真正带来了新的维度，把整个平面沿着 $\\vec{u}$ 的方向来回推拉，扫过整个三维空间 $\\mathbb{R}^3$ 顺理成章就能得到**基（Basis）**的严格定义：\n向量空间的一组基，就是张成该空间的一组线性无关向量（既能覆盖整个空间，又没有任何多余的向量）。\n这一节真正想建立的观念 以后看到向量坐标，不要只把它当静态的“位置”，要习惯把它拆成对基向量的缩放与叠加（线性组合）；判断一组向量有没有冗余、能撑起几维空间，本质上就是在看它们的张成空间（Span）和线性无关性。\n03. 矩阵与线性变换 “Unfortunately, no one can be told what the Matrix is. You have to see it for yourself.” — Morpheus\n变换就是“让空间动起来”的函数 “变换（Transformation）”本质上就是“函数（Function）”——输入一个向量，输出另一个向量。线性代数里偏爱叫它“变换”，是因为它提醒我们用运动的画面去理解：不是一个个孤立地算点，而是把整个空间里的所有点同时搬到新位置。\n什么才叫“线性（Linear）”变换？ 并不是所有空间变形都叫线性变换，几何上满足下面两条极其直观的条件就行：\n直线依然是直线（不能变弯） 原点保持固定不动 What Makes a Transformation Linear合起来看，一个线性变换的视觉特征非常醒目：所有网格线在变换后依然保持平行且等距分布（Grid lines remain parallel and evenly spaced）。\n矩阵的本质：记录基向量的落脚点 听起来要描述整个无限大的平面怎么动好像很复杂，但因为网格线始终平行且等距，你只需要盯住 $\\hat{i}$ 和 $\\hat{j}$ 两个基向量最后落在了哪，整个空间的变换就被唯一锁死了。\n拿任意向量 $\\vec{v} = \\begin{bmatrix} -1 \\\\ 2 \\end{bmatrix} = -1\\hat{i} + 2\\hat{j}$ 来说，不管网格怎么拉伸旋转，变换后的 $\\vec{v}'$ 依然是变换后的 $\\hat{i}'$ 和 $\\hat{j}'$ 的同一个线性组合：\n$$\\vec{v}' = -1\\hat{i}' + 2\\hat{j}'$$假设某个变换把 $\\hat{i}$ 送到 $\\begin{bmatrix} 1 \\\\ -2 \\end{bmatrix}$，把 $\\hat{j}$ 送到 $\\begin{bmatrix} 3 \\\\ 0 \\end{bmatrix}$，那么不用看动画也能直接算出 $\\vec{v}$ 的新坐标：\n$$\\vec{v}' = -1\\begin{bmatrix} 1 \\\\ -2 \\end{bmatrix} + 2\\begin{bmatrix} 3 \\\\ 0 \\end{bmatrix} = \\begin{bmatrix} -1 + 6 \\\\ 2 + 0 \\end{bmatrix} = \\begin{bmatrix} 5 \\\\ 2 \\end{bmatrix}$$Matrix Equals Where Basis Vectors Land而**矩阵（Matrix）**其实就是把 $\\hat{i}'$ 和 $\\hat{j}'$ 的新坐标并排打包写在一起的记号——第一列记 $\\hat{i}$ 的落脚点，第二列记 $\\hat{j}$ 的落脚点。矩阵乘向量的公式也根本不用死背，它就是在算新基向量的线性组合：\n$$\\begin{bmatrix} a \u0026 b \\\\ c \u0026 d \\end{bmatrix} \\begin{bmatrix} x \\\\ y \\end{bmatrix} = x\\begin{bmatrix} a \\\\ c \\end{bmatrix} + y\\begin{bmatrix} b \\\\ d \\end{bmatrix} = \\begin{bmatrix} ax + by \\\\ cx + dy \\end{bmatrix}$$几个经典的二维线性变换 记住“每一列就是对应基向量的去向”，很多经典矩阵看一眼就能在脑子里播动画：\nClassic 2D Linear Transformations 逆时针旋转 $90^\\circ$（Rotation）：$\\hat{i}$ 转到正上方 $\\begin{bmatrix} 0 \\\\ 1 \\end{bmatrix}$，$\\hat{j}$ 转到正左方 $\\begin{bmatrix} -1 \\\\ 0 \\end{bmatrix}$，矩阵就是 $\\begin{bmatrix} 0 \u0026 -1 \\\\ 1 \u0026 0 \\end{bmatrix}$ 剪切（Shear）：$\\hat{i}$ 原地不动留在 $\\begin{bmatrix} 1 \\\\ 0 \\end{bmatrix}$，$\\hat{j}$ 往右斜到 $\\begin{bmatrix} 1 \\\\ 1 \\end{bmatrix}$，矩阵就是 $\\begin{bmatrix} 1 \u0026 1 \\\\ 0 \u0026 1 \\end{bmatrix}$ 列向量线性相关（降维压缩）：比如 $\\begin{bmatrix} 2 \u0026 -2 \\\\ 1 \u0026 -1 \\end{bmatrix}$，变换后的 $\\hat{i}'$ 和 $\\hat{j}'$ 落在同一条直线上，整个二维平面会直接被拍扁成一条一维直线 这一节真正想建立的观念 以后只要在书上或代码里看到一个矩阵，别只把它当成一张静止的数字表格——直接把它读成一种对空间的线性变换，第一列看成 $\\hat{i}$ 去了哪，第二列看成 $\\hat{j}$ 去了哪。矩阵乘法、行列式、逆矩阵、特征向量，后面几乎全靠这个直觉一路贯通。\n矩阵乘法即变换复合 三维线性变换 行列式 ",
+  "wordCount" : "4050",
+  "inLanguage": "en",
+  "image": "https://l0x1c.com/images/papermod-cover.png","datePublished": "2026-11-01T22:32:09+08:00",
+  "dateModified": "2026-11-01T22:32:09+08:00",
+  "author":{
+    "@type": "Person",
+    "name": "L0x1c"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://l0x1c.com/posts/linear-algebra/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "L0x1c's Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://l0x1c.com/favicon.ico"
+    }
+  }
+}
+</script>
+
+</head>
+
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="site-title" href="/" accesskey="h">L0x1c&rsquo;s Blog</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/archives/">Archive</a>
+    <a href="/categories/">Categories</a>
+    <a href="/tags/">Tags</a>
+    <a href="/search/" accesskey="/">Search</a>
+    <a href="/about/">About</a>
+    <button type="button" class="theme-toggle" id="theme-toggle" accesskey="t" title="Switch light / dark" aria-label="Switch between light and dark">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 1.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<main class="page" id="main">
+<article>
+  <header class="title-block">
+    <h1>Linear Algebra</h1>
+    <p class="byline">L0x1c</p>
+    <p class="dateline">
+      <time datetime="2026-11-01">2026-11-01</time> · 9 min
+    </p>
+  </header>
+  <div class="post-body">
+  
+<aside class="toc-rail">
+  <details class="toc">
+    <summary accesskey="c">Contents</summary>
+    <nav aria-label="Contents">
+      <ul>
+  <li><a href="#01-%e5%90%91%e9%87%8f%e7%a9%b6%e7%ab%9f%e6%98%af%e4%bb%80%e4%b9%88">01. 向量究竟是什么</a>
+    <ul>
+  <li><a href="#%e7%9c%8b%e5%be%85%e5%90%91%e9%87%8f%e7%9a%84%e4%b8%89%e7%a7%8d%e8%a7%86%e8%a7%92">看待向量的三种视角</a>
+  </li>
+  <li><a href="#%e7%94%a8%e5%9d%90%e6%a0%87%e7%b3%bb%e6%8a%8a%e7%ae%ad%e5%a4%b4%e7%bf%bb%e8%af%91%e6%88%90%e6%95%b0%e5%ad%97">用坐标系把箭头翻译成数字</a>
+  </li>
+  <li><a href="#%e5%90%91%e9%87%8f%e5%8a%a0%e6%b3%95%e9%a6%96%e5%b0%be%e7%9b%b8%e6%8e%a5--%e5%88%86%e9%87%8f%e7%9b%b8%e5%8a%a0">向量加法：首尾相接 = 分量相加</a>
+  </li>
+  <li><a href="#%e5%90%91%e9%87%8f%e6%95%b0%e4%b9%98%e6%8b%89%e4%bc%b8%e5%8e%8b%e7%bc%a9%e4%b8%8e%e5%8f%8d%e5%90%91">向量数乘：拉伸、压缩与反向</a>
+  </li>
+  <li><a href="#%e8%bf%99%e4%b8%80%e8%8a%82%e7%9c%9f%e6%ad%a3%e6%83%b3%e5%bb%ba%e7%ab%8b%e7%9a%84%e8%a7%82%e5%bf%b5">这一节真正想建立的观念</a>
+  </li>
+</ul>
+
+  </li>
+  <li><a href="#02-%e7%ba%bf%e6%80%a7%e7%bb%84%e5%90%88-%e5%bc%a0%e6%88%90%e7%9a%84%e7%a9%ba%e9%97%b4%e4%b8%8e%e5%9f%ba">02. 线性组合. 张成的空间与基</a>
+    <ul>
+  <li><a href="#%e6%8d%a2%e4%b8%aa%e7%9c%bc%e5%85%89%e7%9c%8b%e5%9d%90%e6%a0%87%e5%9d%90%e6%a0%87%e5%85%b6%e5%ae%9e%e6%98%af%e6%a0%87%e9%87%8f">换个眼光看坐标：坐标其实是标量</a>
+  </li>
+  <li><a href="#%e7%ba%bf%e6%80%a7%e7%bb%84%e5%90%88linear-combination">线性组合（Linear Combination）</a>
+  </li>
+  <li><a href="#%e5%bc%a0%e6%88%90%e7%9a%84%e7%a9%ba%e9%97%b4span">张成的空间（Span）</a>
+  </li>
+  <li><a href="#%e4%b8%89%e7%bb%b4%e9%87%8c%e7%9a%84%e5%bc%a0%e6%88%90%e7%a9%ba%e9%97%b4%e7%ba%bf%e6%80%a7%e7%9b%b8%e5%85%b3%e4%b8%8e%e5%9f%ba">三维里的张成空间、线性相关与基</a>
+  </li>
+  <li><a href="#%e8%bf%99%e4%b8%80%e8%8a%82%e7%9c%9f%e6%ad%a3%e6%83%b3%e5%bb%ba%e7%ab%8b%e7%9a%84%e8%a7%82%e5%bf%b5-1">这一节真正想建立的观念</a>
+  </li>
+</ul>
+
+  </li>
+  <li><a href="#03-%e7%9f%a9%e9%98%b5%e4%b8%8e%e7%ba%bf%e6%80%a7%e5%8f%98%e6%8d%a2">03. 矩阵与线性变换</a>
+    <ul>
+  <li><a href="#%e5%8f%98%e6%8d%a2%e5%b0%b1%e6%98%af%e8%ae%a9%e7%a9%ba%e9%97%b4%e5%8a%a8%e8%b5%b7%e6%9d%a5%e7%9a%84%e5%87%bd%e6%95%b0">变换就是“让空间动起来”的函数</a>
+  </li>
+  <li><a href="#%e4%bb%80%e4%b9%88%e6%89%8d%e5%8f%ab%e7%ba%bf%e6%80%a7linear%e5%8f%98%e6%8d%a2">什么才叫“线性（Linear）”变换？</a>
+  </li>
+  <li><a href="#%e7%9f%a9%e9%98%b5%e7%9a%84%e6%9c%ac%e8%b4%a8%e8%ae%b0%e5%bd%95%e5%9f%ba%e5%90%91%e9%87%8f%e7%9a%84%e8%90%bd%e8%84%9a%e7%82%b9">矩阵的本质：记录基向量的落脚点</a>
+  </li>
+  <li><a href="#%e5%87%a0%e4%b8%aa%e7%bb%8f%e5%85%b8%e7%9a%84%e4%ba%8c%e7%bb%b4%e7%ba%bf%e6%80%a7%e5%8f%98%e6%8d%a2">几个经典的二维线性变换</a>
+  </li>
+  <li><a href="#%e8%bf%99%e4%b8%80%e8%8a%82%e7%9c%9f%e6%ad%a3%e6%83%b3%e5%bb%ba%e7%ab%8b%e7%9a%84%e8%a7%82%e5%bf%b5-2">这一节真正想建立的观念</a>
+  </li>
+</ul>
+
+  </li>
+  <li><a href="#%e7%9f%a9%e9%98%b5%e4%b9%98%e6%b3%95%e5%8d%b3%e5%8f%98%e6%8d%a2%e5%a4%8d%e5%90%88">矩阵乘法即变换复合</a>
+  </li>
+  <li><a href="#%e4%b8%89%e7%bb%b4%e7%ba%bf%e6%80%a7%e5%8f%98%e6%8d%a2">三维线性变换</a>
+  </li>
+  <li><a href="#%e8%a1%8c%e5%88%97%e5%bc%8f">行列式</a>
+  </li>
+</ul>
+
+    </nav>
+  </details>
+</aside>
+
+  <div class="post-content">
+    <h1 id="essence-of-linear-algebra-3blue1brown">Essence of Linear Algebra (3Blue1Brown)<a class="anchor" href="#essence-of-linear-algebra-3blue1brown" aria-label="Link to this section">§</a></h1>
+<p>课程链接：<a href="https://www.youtube.com/watch?v=fNk_zzaMoSs&amp;list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab">Essence of Linear Algebra Playlist</a></p>
+<h2 id="01-向量究竟是什么">01. 向量究竟是什么<a class="anchor" href="#01-向量究竟是什么" aria-label="Link to this section">§</a></h2>
+<blockquote>
+<p>&ldquo;The introduction of numbers as coordinates is an act of violence.&rdquo; — Hermann Weyl</p>
+</blockquote>
+<p>这一节开头引用了外尔的这句话：空间里的几何对象本来和数字没关系，坐标系其实是我们硬贴上去的一张网格</p>
+<h3 id="看待向量的三种视角">看待向量的三种视角<a class="anchor" href="#看待向量的三种视角" aria-label="Link to this section">§</a></h3>
+<p>不同学科里，大家对“向量（Vector）”的第一反应不太一样：</p>
+<figure class="figure"><a href="/posts/linear-algebra/ch01-three-perspectives.png"><img src="/posts/linear-algebra/ch01-three-perspectives.png" alt="Three Perspectives of a Vector" width="1376" height="768" loading="lazy" decoding="async"></a><figcaption class="figcaption">Three Perspectives of a Vector</figcaption></figure><ul>
+<li><strong>物理视角</strong>：空间中的箭头。只要<strong>长度</strong>和<strong>方向</strong>不变，把箭头平移到空间里的任何位置，它都还是同一个向量。平面里的是二维向量，立体空间里的是三维向量</li>
+<li><strong>计算机 / 数据视角</strong>：有序的数字列表，比如做房价分析时，只看面积和价格，一套房子就能写成 $\begin{bmatrix} 2600 \\ 300000 \end{bmatrix}$。在这里“向量”基本就是列表（list）的别名，关键在于<strong>顺序不能乱</strong>——面积和房价互换含义就全变了，列表有几个数，向量就是几维</li>
+<li><strong>数学视角</strong>：最抽象也最通用。数学家不在乎它到底是个箭头还是数组，只要一类对象能合理地定义<strong>相加</strong>（$\vec{v} + \vec{w}$）和<strong>数乘</strong>（$c \cdot \vec{v}$），都可以当成向量来研究。</li>
+</ul>
+<h3 id="用坐标系把箭头翻译成数字">用坐标系把箭头翻译成数字<a class="anchor" href="#用坐标系把箭头翻译成数字" aria-label="Link to this section">§</a></h3>
+<p>物理里的箭头到处都可以放，但在线性代数里，我们通常会做一个统一约定：<strong>把向量的起点（尾部）固定在原点 $(0, 0)$ 上</strong></p>
+<figure class="figure"><a href="/posts/linear-algebra/ch01-coordinates.png"><img src="/posts/linear-algebra/ch01-coordinates.png" alt="Coordinates as Movement Instructions" width="1376" height="768" loading="lazy" decoding="async"></a><figcaption class="figcaption">Coordinates as Movement Instructions</figcaption></figure><p>起点锁死在原点之后，每个箭头就和一组坐标一一对应了。理解坐标最直观的办法，是把它当成<strong>从原点出发的行走指令</strong>：</p>
+<ul>
+<li>比如二维平面 $\mathbb{R}^2$ 里的 $\vec{v} = \begin{bmatrix} -2 \\ 3 \end{bmatrix}$：第一个数 $-2$ 表示沿 $x$ 轴向左走 $2$ 格，第二个数 $3$ 表示再向上走 $3$ 格。</li>
+<li><strong>写法习惯</strong>：为了和平面上的点 $(-2, 3)$ 区分开，向量一般用方括号<strong>竖着写</strong>成 $\begin{bmatrix} -2 \\ 3 \end{bmatrix}$（行内写不开时也会记作 $[-2, 3]^T$）</li>
+<li>放到三维空间 $\mathbb{R}^3$ 里也一样，多加一条垂直的 $z$ 轴，每个向量变成三个数，比如 $\vec{w} = \begin{bmatrix} 2 \\ 1 \\ 3 \end{bmatrix}$，依次对应沿 $x$、$y$、$z$ 轴走几步</li>
+</ul>
+<h3 id="向量加法首尾相接--分量相加">向量加法：首尾相接 = 分量相加<a class="anchor" href="#向量加法首尾相接--分量相加" aria-label="Link to this section">§</a></h3>
+<p>线性代数里最基础的运算就两个：<strong>向量加法</strong>和<strong>向量数乘</strong>。几乎后面所有概念都是从这两个运算长出来的</p>
+<figure class="figure"><a href="/posts/linear-algebra/ch01-vector-addition.png"><img src="/posts/linear-algebra/ch01-vector-addition.png" alt="Vector Addition" width="1376" height="768" loading="lazy" decoding="async"></a><figcaption class="figcaption">Vector Addition</figcaption></figure><p>把 $\vec{v}$ 和 $\vec{w}$ 相加时，几何上的做法是保持 $\vec{v}$ 在原点不动，把 $\vec{w}$ 平移过去，让它的尾部接在 $\vec{v}$ 的箭头上（Tip-to-Tail），再从原点直接连到新的终点，得到的箭头就是 $\vec{v} + \vec{w}$</p>
+<p>把每个向量想成<strong>一段位移</strong>：</p>
+<ul>
+<li>一维数轴上算 $2 + 5 = 7$，本质就是先向右走 $2$ 步，再从落点接着向右走 $5$ 步，合起来等于直接走 $7$ 步</li>
+<li>二维里完全一样：先走 $\vec{v} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$（右 $1$、上 $2$），再接着走 $\vec{w} = \begin{bmatrix} 3 \\ -1 \end{bmatrix}$（右 $3$、下 $1$）</li>
+</ul>
+<p>把水平和竖直分开算总位移，立刻就能看出为什么几何上的“首尾相接”刚好等价于代数上的“对应分量相加”：</p>
+$$\begin{bmatrix} 1 \\ 2 \end{bmatrix} + \begin{bmatrix} 3 \\ -1 \end{bmatrix} = \begin{bmatrix} 1 + 3 \\ 2 + (-1) \end{bmatrix} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}$$<p>一般形式：</p>
+$$\begin{bmatrix} x_1 \\ y_1 \end{bmatrix} + \begin{bmatrix} x_2 \\ y_2 \end{bmatrix} = \begin{bmatrix} x_1 + x_2 \\ y_1 + y_2 \end{bmatrix}$$<h3 id="向量数乘拉伸压缩与反向">向量数乘：拉伸、压缩与反向<a class="anchor" href="#向量数乘拉伸压缩与反向" aria-label="Link to this section">§</a></h3>
+<p>用一个普通数字去乘一个向量，几何上就是沿着它原本所在的直线做<strong>缩放（Scaling）</strong>：</p>
+<figure class="figure"><a href="/posts/linear-algebra/ch01-scalar-multiplication.png"><img src="/posts/linear-algebra/ch01-scalar-multiplication.png" alt="Scalar Multiplication" width="1376" height="768" loading="lazy" decoding="async"></a><figcaption class="figcaption">Scalar Multiplication</figcaption></figure><p>以 $\vec{v} = \begin{bmatrix} 2 \\ 1 \end{bmatrix}$ 为例：</p>
+<ul>
+<li>乘以 $2$：方向不变，长度拉长到原来的 $2$ 倍，得到 $\begin{bmatrix} 4 \\ 2 \end{bmatrix}$</li>
+<li>乘以 $\frac{1}{3}$：方向不变，压缩成原来的 $\frac{1}{3}$，得到 $\begin{bmatrix} 2/3 \\ 1/3 \end{bmatrix}$</li>
+<li>乘以 $-1.8$：负号先把箭头翻转 $180^\circ$ 指向反方向，再拉长到 $1.8$ 倍，得到 $\begin{bmatrix} -3.6 \\ -1.8 \end{bmatrix}$</li>
+<li>乘以 $0$：缩回原点，变成零向量 $\begin{bmatrix} 0 \\ 0 \end{bmatrix}$。</li>
+</ul>
+<p>英文里缩放向量的动作叫 <strong>Scaling</strong>，用来缩放向量的那个数自然就叫 <strong>Scalar（标量）</strong> 在线性代数里，单个数字几乎一直在干缩放向量的活，所以“数字”和“标量”基本可以混用</p>
+<p>落到坐标计算上也很直接，每个分量分别乘以这个标量就行：</p>
+$$c \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} cx \\ cy \end{bmatrix}$$<h3 id="这一节真正想建立的观念">这一节真正想建立的观念<a class="anchor" href="#这一节真正想建立的观念" aria-label="Link to this section">§</a></h3>
+<p>3Blue1Brown 结尾那句话：<strong>线性代数真正的威力，不在于单独选几何视角还是数字视角，而在于能在两者之间来回翻译</strong>  那么世纪上做数据分析或 AI 时，它能把一堆数字列表翻译成空间里的几何结构来思考；做物理或图形学时，它又能把空间里的运动和变化翻译成数组交给计算机去算</p>
+<h2 id="02-线性组合-张成的空间与基">02. 线性组合. 张成的空间与基<a class="anchor" href="#02-线性组合-张成的空间与基" aria-label="Link to this section">§</a></h2>
+<blockquote>
+<p>&ldquo;Mathematics requires a small dose, not of genius, but of an imaginative freedom which, in a larger dose, would be insanity.&rdquo; — Angus K. Rodgers</p>
+</blockquote>
+<h3 id="换个眼光看坐标坐标其实是标量">换个眼光看坐标：坐标其实是标量<a class="anchor" href="#换个眼光看坐标坐标其实是标量" aria-label="Link to this section">§</a></h3>
+<p>第一节里我们把坐标看作“沿坐标轴走几步”，这一节要换一个更有力的看法：<strong>把坐标看成用来缩放基向量的标量</strong>。</p>
+<p>在二维 $xy$ 坐标系里，有两个特别的基础向量，叫做<strong>标准基向量（Basis Vectors）</strong>：</p>
+<ul>
+<li>$\hat{i} = \begin{bmatrix} 1 \\ 0 \end{bmatrix}$：沿 $x$ 轴正方向、长度为 $1$ 的单位向量</li>
+<li>$\hat{j} = \begin{bmatrix} 0 \\ 1 \end{bmatrix}$：沿 $y$ 轴正方向、长度为 $1$ 的单位向量</li>
+</ul>
+<p>当你看到向量 $\vec{v} = \begin{bmatrix} 3 \\ -2 \end{bmatrix}$ 时，可以把它理解成：拿 $3$ 去缩放 $\hat{i}$，拿 $-2$ 去缩放 $\hat{j}$，再把两个缩放后的向量加起来：</p>
+$$\vec{v} = \begin{bmatrix} 3 \\ -2 \end{bmatrix} = 3\hat{i} + (-2)\hat{j}$$<figure class="figure"><a href="/posts/linear-algebra/ch02-basis-linear-combo.png"><img src="/posts/linear-algebra/ch02-basis-linear-combo.png" alt="Basis Vectors and Linear Combination" width="1376" height="768" loading="lazy" decoding="async"></a><figcaption class="figcaption">Basis Vectors and Linear Combination</figcaption></figure><p>这里藏着一个很关键的观念：<strong>其实我们完全可以选另一对不同的基向量</strong>。只要基向量换了，同样一组数字 $\begin{bmatrix} 3 \\ -2 \end{bmatrix}$ 就会指向空间里完全不同的向量。所以任何用数字描述向量的坐标，背后都隐含着对“基向量”的选择。</p>
+<h3 id="线性组合linear-combination">线性组合（Linear Combination）<a class="anchor" href="#线性组合linear-combination" aria-label="Link to this section">§</a></h3>
+<p>把两个向量 $\vec{v}$ 和 $\vec{w}$ 各自乘以一个标量再相加，得到的就是它们的<strong>线性组合</strong>：</p>
+$$a\vec{v} + b\vec{w}$$<p>为什么带一个“线性（Linear）”？因为如果固定其中一个标量（比如固定 $a$），只让另一个标量 $b$ 自由变化，合成向量的终点画出来的刚好是一条<strong>直线</strong>。</p>
+<h3 id="张成的空间span">张成的空间（Span）<a class="anchor" href="#张成的空间span" aria-label="Link to this section">§</a></h3>
+<p>让 $a$ 和 $b$ 跑遍所有实数，所有能通过 $a\vec{v} + b\vec{w}$ 组合出来的向量集合，叫做 $\vec{v}$ 和 $\vec{w}$ <strong>张成的空间（Span）</strong>。说白了就是：<strong>只靠加法和数乘这两个动作，这组向量能帮你到达空间里的哪些地方？</strong></p>
+<figure class="figure"><a href="/posts/linear-algebra/ch02-span-2d.png"><img src="/posts/linear-algebra/ch02-span-2d.png" alt="Span of Two Vectors in 2D" width="1376" height="768" loading="lazy" decoding="async"></a><figcaption class="figcaption">Span of Two Vectors in 2D</figcaption></figure><p>在二维平面 $\mathbb{R}^2$ 里，两个向量张成的空间只有三种可能：</p>
+<ul>
+<li><strong>不共线（一般情况）</strong>：能到达整个二维平面 $\mathbb{R}^2$ 里的任意一点</li>
+<li><strong>共线（落在同一条过原点的直线上）</strong>：不管怎么缩放相加，终点都被锁死在这条直线上</li>
+<li><strong>两个都是零向量</strong>：寸步难行，只能停在原点 $(0, 0)$</li>
+</ul>
+<h3 id="三维里的张成空间线性相关与基">三维里的张成空间、线性相关与基<a class="anchor" href="#三维里的张成空间线性相关与基" aria-label="Link to this section">§</a></h3>
+<p>把视角拉到三维空间 $\mathbb{R}^3$，概念就更立体了：</p>
+<ul>
+<li>两个不共线的三维向量，张成的是一个<strong>过原点的二维平面</strong></li>
+<li>再加入第三个向量 $\vec{u}$，就会分出两种截然不同的情况：</li>
+</ul>
+<figure class="figure"><a href="/posts/linear-algebra/ch02-span-3d-dependence.png"><img src="/posts/linear-algebra/ch02-span-3d-dependence.png" alt="Linear Dependence vs. Independence in R3" width="1376" height="768" loading="lazy" decoding="async"></a><figcaption class="figcaption">Linear Dependence vs. Independence in R3</figcaption></figure><ol>
+<li><strong>线性相关（Linearly Dependent）</strong>：如果 $\vec{u}$ 刚好躺在前两个向量张成的平面里，它能写成 $\vec{u} = a\vec{v} + b\vec{w}$，属于<strong>多余的向量</strong>——就算把它删掉，张成的空间也不会变小（还是那个二维平面）</li>
+<li><strong>线性无关（Linearly Independent）</strong>：如果 $\vec{u}$ 指向平面之外，它就真正带来了新的维度，把整个平面沿着 $\vec{u}$ 的方向来回推拉，扫过整个三维空间 $\mathbb{R}^3$</li>
+</ol>
+<p>顺理成章就能得到**基（Basis）**的严格定义：</p>
+<blockquote>
+<p>向量空间的一组<strong>基</strong>，就是<strong>张成该空间的一组线性无关向量</strong>（既能覆盖整个空间，又没有任何多余的向量）。</p>
+</blockquote>
+<h3 id="这一节真正想建立的观念-1">这一节真正想建立的观念<a class="anchor" href="#这一节真正想建立的观念-1" aria-label="Link to this section">§</a></h3>
+<p>以后看到向量坐标，不要只把它当静态的“位置”，要习惯把它拆成<strong>对基向量的缩放与叠加（线性组合）</strong>；判断一组向量有没有冗余、能撑起几维空间，本质上就是在看它们的<strong>张成空间（Span）<strong>和</strong>线性无关性</strong>。</p>
+<h2 id="03-矩阵与线性变换">03. 矩阵与线性变换<a class="anchor" href="#03-矩阵与线性变换" aria-label="Link to this section">§</a></h2>
+<blockquote>
+<p>&ldquo;Unfortunately, no one can be told what the Matrix is. You have to see it for yourself.&rdquo; — Morpheus</p>
+</blockquote>
+<h3 id="变换就是让空间动起来的函数">变换就是“让空间动起来”的函数<a class="anchor" href="#变换就是让空间动起来的函数" aria-label="Link to this section">§</a></h3>
+<p>“变换（Transformation）”本质上就是“函数（Function）”——输入一个向量，输出另一个向量。线性代数里偏爱叫它“变换”，是因为它提醒我们用<strong>运动的画面</strong>去理解：不是一个个孤立地算点，而是把整个空间里的所有点同时搬到新位置。</p>
+<h3 id="什么才叫线性linear变换">什么才叫“线性（Linear）”变换？<a class="anchor" href="#什么才叫线性linear变换" aria-label="Link to this section">§</a></h3>
+<p>并不是所有空间变形都叫线性变换，几何上满足下面两条极其直观的条件就行：</p>
+<ul>
+<li><strong>直线依然是直线</strong>（不能变弯）</li>
+<li><strong>原点保持固定不动</strong></li>
+</ul>
+<figure class="figure"><a href="/posts/linear-algebra/ch03-linear-vs-nonlinear.png"><img src="/posts/linear-algebra/ch03-linear-vs-nonlinear.png" alt="What Makes a Transformation Linear" width="1376" height="768" loading="lazy" decoding="async"></a><figcaption class="figcaption">What Makes a Transformation Linear</figcaption></figure><p>合起来看，一个线性变换的视觉特征非常醒目：<strong>所有网格线在变换后依然保持平行且等距分布</strong>（Grid lines remain parallel and evenly spaced）。</p>
+<h3 id="矩阵的本质记录基向量的落脚点">矩阵的本质：记录基向量的落脚点<a class="anchor" href="#矩阵的本质记录基向量的落脚点" aria-label="Link to this section">§</a></h3>
+<p>听起来要描述整个无限大的平面怎么动好像很复杂，但因为网格线始终平行且等距，<strong>你只需要盯住 $\hat{i}$ 和 $\hat{j}$ 两个基向量最后落在了哪，整个空间的变换就被唯一锁死了</strong>。</p>
+<p>拿任意向量 $\vec{v} = \begin{bmatrix} -1 \\ 2 \end{bmatrix} = -1\hat{i} + 2\hat{j}$ 来说，不管网格怎么拉伸旋转，变换后的 $\vec{v}'$ 依然是<strong>变换后的 $\hat{i}'$ 和 $\hat{j}'$ 的同一个线性组合</strong>：</p>
+$$\vec{v}' = -1\hat{i}' + 2\hat{j}'$$<p>假设某个变换把 $\hat{i}$ 送到 $\begin{bmatrix} 1 \\ -2 \end{bmatrix}$，把 $\hat{j}$ 送到 $\begin{bmatrix} 3 \\ 0 \end{bmatrix}$，那么不用看动画也能直接算出 $\vec{v}$ 的新坐标：</p>
+$$\vec{v}' = -1\begin{bmatrix} 1 \\ -2 \end{bmatrix} + 2\begin{bmatrix} 3 \\ 0 \end{bmatrix} = \begin{bmatrix} -1 + 6 \\ 2 + 0 \end{bmatrix} = \begin{bmatrix} 5 \\ 2 \end{bmatrix}$$<figure class="figure"><a href="/posts/linear-algebra/ch03-matrix-as-basis.png"><img src="/posts/linear-algebra/ch03-matrix-as-basis.png" alt="Matrix Equals Where Basis Vectors Land" width="1376" height="768" loading="lazy" decoding="async"></a><figcaption class="figcaption">Matrix Equals Where Basis Vectors Land</figcaption></figure><p>而**矩阵（Matrix）**其实就是把 $\hat{i}'$ 和 $\hat{j}'$ 的新坐标并排打包写在一起的记号——第一列记 $\hat{i}$ 的落脚点，第二列记 $\hat{j}$ 的落脚点。矩阵乘向量的公式也根本不用死背，它就是在算新基向量的线性组合：</p>
+$$\begin{bmatrix} a & b \\ c & d \end{bmatrix} \begin{bmatrix} x \\ y \end{bmatrix} = x\begin{bmatrix} a \\ c \end{bmatrix} + y\begin{bmatrix} b \\ d \end{bmatrix} = \begin{bmatrix} ax + by \\ cx + dy \end{bmatrix}$$<h3 id="几个经典的二维线性变换">几个经典的二维线性变换<a class="anchor" href="#几个经典的二维线性变换" aria-label="Link to this section">§</a></h3>
+<p>记住“<strong>每一列就是对应基向量的去向</strong>”，很多经典矩阵看一眼就能在脑子里播动画：</p>
+<figure class="figure"><a href="/posts/linear-algebra/ch03-classic-transforms.png"><img src="/posts/linear-algebra/ch03-classic-transforms.png" alt="Classic 2D Linear Transformations" width="1376" height="768" loading="lazy" decoding="async"></a><figcaption class="figcaption">Classic 2D Linear Transformations</figcaption></figure><ul>
+<li><strong>逆时针旋转 $90^\circ$（Rotation）</strong>：$\hat{i}$ 转到正上方 $\begin{bmatrix} 0 \\ 1 \end{bmatrix}$，$\hat{j}$ 转到正左方 $\begin{bmatrix} -1 \\ 0 \end{bmatrix}$，矩阵就是 $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$</li>
+<li><strong>剪切（Shear）</strong>：$\hat{i}$ 原地不动留在 $\begin{bmatrix} 1 \\ 0 \end{bmatrix}$，$\hat{j}$ 往右斜到 $\begin{bmatrix} 1 \\ 1 \end{bmatrix}$，矩阵就是 $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$</li>
+<li><strong>列向量线性相关（降维压缩）</strong>：比如 $\begin{bmatrix} 2 & -2 \\ 1 & -1 \end{bmatrix}$，变换后的 $\hat{i}'$ 和 $\hat{j}'$ 落在同一条直线上，整个二维平面会直接被<strong>拍扁成一条一维直线</strong></li>
+</ul>
+<h3 id="这一节真正想建立的观念-2">这一节真正想建立的观念<a class="anchor" href="#这一节真正想建立的观念-2" aria-label="Link to this section">§</a></h3>
+<p>以后只要在书上或代码里看到一个矩阵，别只把它当成一张静止的数字表格——<strong>直接把它读成一种对空间的线性变换，第一列看成 $\hat{i}$ 去了哪，第二列看成 $\hat{j}$ 去了哪</strong>。矩阵乘法、行列式、逆矩阵、特征向量，后面几乎全靠这个直觉一路贯通。</p>
+<h2 id="矩阵乘法即变换复合">矩阵乘法即变换复合<a class="anchor" href="#矩阵乘法即变换复合" aria-label="Link to this section">§</a></h2>
+<h2 id="三维线性变换">三维线性变换<a class="anchor" href="#三维线性变换" aria-label="Link to this section">§</a></h2>
+<h2 id="行列式">行列式<a class="anchor" href="#行列式" aria-label="Link to this section">§</a></h2>
+
+  </div>
+</div>
+
+  <nav class="post-nav" aria-label="More posts">
+    <a href="/posts/a-friendly-introduction-to-number-theory/" rel="prev"><span>Older</span>A Friendly Introduction to Number Theory 学习笔记</a>
+  </nav>
+</article>
+</main>
+<footer class="site-footer">
+  <span>© L0x1c</span>
+  <span>Built with <a href="https://gohugo.io/" rel="noopener">Hugo</a> and <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener">PaperMod</a></span>
+</footer>
+<script defer src="/js/blog.5bb14e88d511b472c951e29d88d6af531c3ff2dbd858f4bbabdf0b781d0c3548.js" integrity="sha256-W7FOiNURtHLJUeKdiNavUxw/8tvYWPS7q98LeB0MNUg=" crossorigin="anonymous"></script>
+
+</body>
+
+</html>

@@ -6,8 +6,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 
-<title>L0x1c&#39;s Blog</title>
-<meta name="description" content=" - L0x1c&#39;s Blog">
+<title>Frida 学习笔记 | L0x1c&#39;s Blog</title>
+<meta name="description" content="Day 1 其实理解主要和windows上的hook是一样的，主要会方便许多
+安装frida就是
+pip install frida pip install frida-tools 选择对应版本的frida server然后可以传到手机中
+">
 <meta name="author" content="L0x1c">
 <link rel="canonical" href="https://l0x1c.com/posts/frida-%E5%AD%A6%E4%B9%A0/">
 <script>
@@ -42,19 +45,29 @@
   }
   document.addEventListener("DOMContentLoaded", function() { renderMath(document.body); });
 </script>
-<meta property="og:title" content="" />
-<meta property="og:description" content="" />
+<meta property="og:title" content="Frida 学习笔记" />
+<meta property="og:description" content="Day 1
+其实理解主要和windows上的hook是一样的，主要会方便许多
+安装frida就是
+pip install frida
+pip install frida-tools
+选择对应版本的frida server然后可以传到手机中" />
 <meta property="og:type" content="article" />
 <meta property="og:url" content="https://l0x1c.com/posts/frida-%E5%AD%A6%E4%B9%A0/" />
 <meta property="og:image" content="https://l0x1c.com/images/papermod-cover.png" />
 <meta property="article:section" content="posts" />
-
-
+<meta property="article:published_time" content="2025-09-25T07:00:00+08:00" />
+<meta property="article:modified_time" content="2025-09-25T07:00:00+08:00" />
 
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:image" content="https://l0x1c.com/images/papermod-cover.png" />
-<meta name="twitter:title" content=""/>
-<meta name="twitter:description" content=""/>
+<meta name="twitter:title" content="Frida 学习笔记"/>
+<meta name="twitter:description" content="Day 1
+其实理解主要和windows上的hook是一样的，主要会方便许多
+安装frida就是
+pip install frida
+pip install frida-tools
+选择对应版本的frida server然后可以传到手机中"/>
 
 
 <script type="application/ld+json">
@@ -71,7 +84,7 @@
     {
       "@type": "ListItem",
       "position":  2 ,
-      "name": "",
+      "name": "Frida 学习笔记",
       "item": "https://l0x1c.com/posts/frida-%E5%AD%A6%E4%B9%A0/"
     }
   ]
@@ -81,17 +94,17 @@
 {
   "@context": "https://schema.org",
   "@type": "BlogPosting",
-  "headline": "",
-  "name": "",
-  "description": "",
+  "headline": "Frida 学习笔记",
+  "name": "Frida 学习笔记",
+  "description": "Day 1 其实理解主要和windows上的hook是一样的，主要会方便许多\n安装frida就是\npip install frida pip install frida-tools 选择对应版本的frida server然后可以传到手机中\n",
   "keywords": [
     
   ],
-  "articleBody": "",
-  "wordCount" : "0",
+  "articleBody": "Day 1 其实理解主要和windows上的hook是一样的，主要会方便许多\n安装frida就是\npip install frida pip install frida-tools 选择对应版本的frida server然后可以传到手机中\nadb push frida-server /data/local/tmp adb shell su chmod 755 /data/local/tmp/frida-server ./data/local/tmp/frida-server 本机上\nfrida-ps -U #列出来安卓设备上的进程 frida -U -p xxx -l xxx.js #向指定的进程中去注入js的代码 # -U 表示连接到远程的USB设备 # -p 表示指定进程的ID # -l 表示注入的js文件 我自己平时比较常用的也就是frida -U -F -l xxx.js 指定前台的app的进程进行注入\n测试的一个脚本 hook的 fopen\nconsole.log(\"Injected to target process.\"); var fopenPtr = Module.findGlobalExportByName(\"fopen\"); if (fopenPtr === null) { throw new Error(\"fopen not found\"); } Interceptor.attach(fopenPtr, { onEnter: function (args) { // this 是本次调用的上下文，可用来在 onLeave 里取数据 this.path = args[0].readCString(); this.mode = args[1].readCString(); console.log(\"-\u003e fopen\", this.path, this.mode); }, onLeave: function (retval) { // retval 是 fopen 的返回值：FILE*；失败是 0x0 console.log(\"\u003c- fopen\", this.path, \"returned\", retval); } }); 其中的Module它是Frida用来表示目标进程里一个已加载的 native 模块的对象\nspawn模式，可以用spawn启动一个新的进程，用于插桩启动的时候的代码，适合需要监控进程启动的场景情况，暂停进程可以用 --pause，恢复进程用%resume\nfrida -U -f xxx -l xxx.js frida -U -f xxx -l xxx.js --pause %resume attach模式，可以附加到一个正在运行的进程上 (查看前台的进程名db shell dumpsys window | grep mCurrentFocus)\nfrida -U -p xxx -l xxx.js #附加到进程id frida -U -n xxx -l xxx.js #附加到进程名 frida -U -F -l xxx.js #附加到前台的进程 Day 2 ",
+  "wordCount" : "516",
   "inLanguage": "en",
-  "image": "https://l0x1c.com/images/papermod-cover.png","datePublished": "0001-01-01T00:00:00Z",
-  "dateModified": "0001-01-01T00:00:00Z",
+  "image": "https://l0x1c.com/images/papermod-cover.png","datePublished": "2025-09-25T07:00:00+08:00",
+  "dateModified": "2025-09-25T07:00:00+08:00",
   "author":{
     "@type": "Person",
     "name": "L0x1c"
@@ -134,14 +147,88 @@
 
 <main class="page" id="main">
 <article>
+  <header class="title-block">
+    <h1>Frida 学习笔记</h1>
+    <p class="byline">L0x1c</p>
+    <p class="dateline">
+      <time datetime="2025-09-25">2025-09-25</time> · 2 min
+    </p>
+  </header>
   <div class="post-body">
   
+<aside class="toc-rail">
+  <details class="toc">
+    <summary accesskey="c">Contents</summary>
+    <nav aria-label="Contents">
+      <ul>
+  <li><a href="#day-1">Day 1</a>
+  </li>
+  <li><a href="#day-2">Day 2</a>
+  </li>
+</ul>
+
+    </nav>
+  </details>
+</aside>
 
   <div class="post-content">
-    
+    <h1 id="day-1">Day 1<a class="anchor" href="#day-1" aria-label="Link to this section">§</a></h1>
+<p>其实理解主要和<code>windows</code>上的<code>hook</code>是一样的，主要会方便许多</p>
+<p>安装frida就是</p>
+<div class="listing" data-lang="zsh"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-zsh" data-lang="zsh"><span class="line"><span class="cl">pip install frida
+</span></span><span class="line"><span class="cl">pip install frida-tools</span></span></code></pre></div></div>
+<p>选择对应版本的<code>frida server</code>然后可以传到手机中</p>
+<div class="listing" data-lang="zsh"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-zsh" data-lang="zsh"><span class="line"><span class="cl">adb push frida-server /data/local/tmp
+</span></span><span class="line"><span class="cl">adb shell
+</span></span><span class="line"><span class="cl">su
+</span></span><span class="line"><span class="cl">chmod <span class="m">755</span> /data/local/tmp/frida-server
+</span></span><span class="line"><span class="cl">./data/local/tmp/frida-server</span></span></code></pre></div></div>
+<p>本机上</p>
+<div class="listing" data-lang="zsh"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-zsh" data-lang="zsh"><span class="line"><span class="cl">frida-ps -U <span class="c1">#列出来安卓设备上的进程</span>
+</span></span><span class="line"><span class="cl">frida -U -p xxx -l xxx.js <span class="c1">#向指定的进程中去注入js的代码 </span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1"># -U 表示连接到远程的USB设备</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># -p 表示指定进程的ID</span>
+</span></span><span class="line"><span class="cl"><span class="c1"># -l 表示注入的js文件</span></span></span></code></pre></div></div>
+<p>我自己平时比较常用的也就是<code>frida -U -F -l xxx.js</code> 指定前台的app的进程进行注入</p>
+<p>测试的一个脚本 <code>hook</code>的 <code>fopen</code></p>
+<div class="listing" data-lang="javascript"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-javascript" data-lang="javascript"><span class="line"><span class="cl"><span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">&#34;Injected to target process.&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kd">var</span> <span class="nx">fopenPtr</span> <span class="o">=</span> <span class="nx">Module</span><span class="p">.</span><span class="nx">findGlobalExportByName</span><span class="p">(</span><span class="s2">&#34;fopen&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="k">if</span> <span class="p">(</span><span class="nx">fopenPtr</span> <span class="o">===</span> <span class="kc">null</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">throw</span> <span class="k">new</span> <span class="nb">Error</span><span class="p">(</span><span class="s2">&#34;fopen not found&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nx">Interceptor</span><span class="p">.</span><span class="nx">attach</span><span class="p">(</span><span class="nx">fopenPtr</span><span class="p">,</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">onEnter</span><span class="o">:</span> <span class="kd">function</span> <span class="p">(</span><span class="nx">args</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// this 是本次调用的上下文，可用来在 onLeave 里取数据
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>        <span class="k">this</span><span class="p">.</span><span class="nx">path</span> <span class="o">=</span> <span class="nx">args</span><span class="p">[</span><span class="mi">0</span><span class="p">].</span><span class="nx">readCString</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="k">this</span><span class="p">.</span><span class="nx">mode</span> <span class="o">=</span> <span class="nx">args</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="nx">readCString</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">&#34;-&gt; fopen&#34;</span><span class="p">,</span> <span class="k">this</span><span class="p">.</span><span class="nx">path</span><span class="p">,</span> <span class="k">this</span><span class="p">.</span><span class="nx">mode</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">},</span>
+</span></span><span class="line"><span class="cl">    <span class="nx">onLeave</span><span class="o">:</span> <span class="kd">function</span> <span class="p">(</span><span class="nx">retval</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="c1">// retval 是 fopen 的返回值：FILE*；失败是 0x0
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>        <span class="nx">console</span><span class="p">.</span><span class="nx">log</span><span class="p">(</span><span class="s2">&#34;&lt;- fopen&#34;</span><span class="p">,</span> <span class="k">this</span><span class="p">.</span><span class="nx">path</span><span class="p">,</span> <span class="s2">&#34;returned&#34;</span><span class="p">,</span> <span class="nx">retval</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">});</span></span></span></code></pre></div></div>
+<p>其中的Module它是Frida用来表示目标进程里一个已加载的 native 模块的对象</p>
+<figure class="figure"><a href="/posts/frida-%E5%AD%A6%E4%B9%A0/image.png" aria-label="Open image"><img src="/posts/frida-%E5%AD%A6%E4%B9%A0/image.png" alt="" width="2540" height="590" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>spawn模式，可以用<code>spawn</code>启动一个新的进程，用于插桩启动的时候的代码，适合需要监控进程启动的场景情况，暂停进程可以用 <code>--pause</code>，恢复进程用<code>%resume</code></p>
+<div class="listing" data-lang="zsh"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-zsh" data-lang="zsh"><span class="line"><span class="cl">frida -U -f xxx -l xxx.js
+</span></span><span class="line"><span class="cl">frida -U -f xxx -l xxx.js --pause
+</span></span><span class="line"><span class="cl">%resume</span></span></code></pre></div></div>
+<figure class="figure"><a href="/posts/frida-%E5%AD%A6%E4%B9%A0/image-1.png" aria-label="Open image"><img src="/posts/frida-%E5%AD%A6%E4%B9%A0/image-1.png" alt="" width="2504" height="1098" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>attach模式，可以附加到一个正在运行的进程上 (查看前台的进程名<code>db shell dumpsys window | grep mCurrentFocus</code>)</p>
+<div class="listing" data-lang="zsh"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-zsh" data-lang="zsh"><span class="line"><span class="cl">frida -U -p xxx -l xxx.js <span class="c1">#附加到进程id</span>
+</span></span><span class="line"><span class="cl">frida -U -n xxx -l xxx.js <span class="c1">#附加到进程名</span>
+</span></span><span class="line"><span class="cl">frida -U -F -l xxx.js <span class="c1">#附加到前台的进程</span></span></span></code></pre></div></div>
+<h1 id="day-2">Day 2<a class="anchor" href="#day-2" aria-label="Link to this section">§</a></h1>
+
   </div>
 </div>
 
+  <nav class="post-nav" aria-label="More posts">
+    <a href="/posts/%E5%86%85%E5%AD%98%E7%AE%A1%E7%90%86/" rel="prev"><span>Older</span>内存管理</a>
+    <a href="/posts/arm-%E6%B1%87%E7%BC%96/" rel="next"><span>Newer</span>Arm 汇编学习</a>
+  </nav>
 </article>
 </main>
 <footer class="site-footer">
