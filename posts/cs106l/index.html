@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+
+<title>Stanford CS106L Note (上) | L0x1c&#39;s Blog</title>
+<meta name="description" content="主要的笔记内容针对于C&#43;&#43;相关的内容，主要针对的课程为Stanford CS106L (2020)的笔记，主要为后面的xv6写的前置笔记知识
+Lecture 1: Streams I Streams 主要的作用就是：外部设备 ↔ （字符缓冲区）stream ↔ 你的变量（double、int、struct）
+">
+<meta name="author" content="L0x1c">
+<link rel="canonical" href="https://l0x1c.com/posts/cs106l/">
+<script>
+  (function () {
+    var theme = "light";
+    try { theme = localStorage.getItem("theme") || theme; } catch (e) {}
+    if (theme === "auto") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+
+<link rel="preload" href="/fonts/stix-two-text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/academic.min.25f533783bf9e2b6973352741aa6aac622a5a9384b80884cf1b0b51b0f3edbb2.css" integrity="sha256-JfUzeDv54raXM1J0GqaqxiKlqThLgIhM8bC1Gw8&#43;27I=" crossorigin="anonymous">
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" integrity="sha384-zh0CIslj+VczCZtlzBcjt5ppRcsAmDnRem7ESsYwWwg3m/OaJ2l4x7YBZl9Kxxib" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js" integrity="sha384-Rma6DA2IPUwhNxmrB/7S3Tno0YY7sFu9WSYMCuulLhIqYSGZ2gKCJWIqhBWqMQfh" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
+<script>
+  
+  function renderMath(element) {
+    if (typeof renderMathInElement !== "function") return;
+    renderMathInElement(element, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\[", right: "\\]", display: true},
+        {left: "$", right: "$", display: false},
+        {left: "\\(", right: "\\)", display: false}
+      ],
+      throwOnError: false
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function() { renderMath(document.body); });
+</script>
+<meta property="og:title" content="Stanford CS106L Note (上)" />
+<meta property="og:description" content="主要的笔记内容针对于C&#43;&#43;相关的内容，主要针对的课程为Stanford CS106L (2020)的笔记，主要为后面的xv6写的前置笔记知识
+Lecture 1: Streams I
+Streams 主要的作用就是：外部设备 ↔ （字符缓冲区）stream ↔ 你的变量（double、int、struct）" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://l0x1c.com/posts/cs106l/" />
+<meta property="og:image" content="https://l0x1c.com/images/papermod-cover.png" />
+<meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2025-11-30T19:37:09+08:00" />
+<meta property="article:modified_time" content="2025-11-30T19:37:09+08:00" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://l0x1c.com/images/papermod-cover.png" />
+<meta name="twitter:title" content="Stanford CS106L Note (上)"/>
+<meta name="twitter:description" content="主要的笔记内容针对于C&#43;&#43;相关的内容，主要针对的课程为Stanford CS106L (2020)的笔记，主要为后面的xv6写的前置笔记知识
+Lecture 1: Streams I
+Streams 主要的作用就是：外部设备 ↔ （字符缓冲区）stream ↔ 你的变量（double、int、struct）"/>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://l0x1c.com/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Stanford CS106L Note (上)",
+      "item": "https://l0x1c.com/posts/cs106l/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Stanford CS106L Note (上)",
+  "name": "Stanford CS106L Note (上)",
+  "description": "主要的笔记内容针对于C++相关的内容，主要针对的课程为Stanford CS106L (2020)的笔记，主要为后面的xv6写的前置笔记知识\nLecture 1: Streams I Streams 主要的作用就是：外部设备 ↔ （字符缓冲区）stream ↔ 你的变量（double、int、struct）\n",
+  "keywords": [
+    
+  ],
+  "articleBody": "主要的笔记内容针对于C++相关的内容，主要针对的课程为Stanford CS106L (2020)的笔记，主要为后面的xv6写的前置笔记知识\nLecture 1: Streams I Streams 主要的作用就是：外部设备 ↔ （字符缓冲区）stream ↔ 你的变量（double、int、struct）\nstringstream std::istringstream: 输入字符串流（从string 中按类型提取） std::ostringstream: 输出字符串流（往里面放入各种类型，得到string类型） std::stringstream: 既能读又能写 #include #include int main() { // “16.9 Ounces”, pos at front std::istringstream iss(\"16.9 Ounces\"); double value; std::string unit; iss \u003e\u003e value \u003e\u003e unit; std::cout \u003c\u003c \"Value: \" \u003c\u003c value \u003c\u003c \", Unit: \" \u003c\u003c unit \u003c\u003c std::endl; return 0; } // Value: 16.9, Unit: Ounces 上面的例子可以看到输入字符串流中的iss -\u003e 16.9 Ounces后面根据类型进行分类，因为中间遇见了空格进行了两个位置进行分割\n// “Ito En Green Tea ”, pos at front std::ostringstream oss(\"Ito En Green Tea \"); oss \u003c\u003c 16.9 \u003c\u003c \" Ounce\"; std::cout \u003c\u003c oss.str() \u003c\u003c std::endl; // 16.9 Ounceen Tea 上面的例子中的输出字符串流，指针进行因为是在字符串的最开始的位置开始的，所以内容会进行覆盖，这里就和PPT中的一个位置是一样的\n如果想从字符串的最后面的位置开始进行拼接，可以使用方式ate或者直接使用+\n// “Ito En Green Tea ”, pos at back std::ostringstream oss(\"Ito En Green Tea \", std::stringstream::ate); oss \u003c\u003c 16.9 \u003c\u003c \" Ounce\"; std::cout \u003c\u003c oss.str() \u003c\u003c std::endl; std::string valuestr = \"16.9\"; std::string result = \"Ito En Green Tea \" + valuestr + \" Ounce\"; std::cout \u003c\u003c result \u003c\u003c std::endl; //Ito En Green Tea 16.9 Ounce //Ito En Green Tea 16.9 Ounce stringstream formatted i/o（\u003e\u003e / \u003c\u003c） \u003c\u003c：把变量转成字符，用于将数据推送到流对象中 \u003e\u003e：从缓冲区读取下一个 token，按变量类型解析\n什么属于空白分隔符：空格，\\t，\\n等等可以被隔开的片段\n//16.9 Ounces . -38271 std::cout \u003c\u003c \"Enter a string: \"; std::string input; std::getline(std::cin, input); std::istringstream iss(input); double token1; std::string token2; char token3; bool token4; iss \u003e\u003e token1 \u003e\u003e token2 \u003e\u003e token3 \u003e\u003e token4; std::cout \u003c\u003c \"Token 1: \" \u003c\u003c token1 \u003c\u003c std::endl; std::cout \u003c\u003c \"Token 2: \" \u003c\u003c token2 \u003c\u003c std::endl; std::cout \u003c\u003c \"Token 3: \" \u003c\u003c token3 \u003c\u003c std::endl; std::cout \u003c\u003c \"Token 4: \" \u003c\u003c token4 \u003c\u003c std::endl; //Enter a string: 16.9 Ounces . -38271 //Token 1: 16.9 //Token 2: Ounces //Token 3: . //Token 4: 1 #include #include int main() { //16.9 Ounces . -38271 std::cout \u003c\u003c \"Enter a string: \"; std::string input; std::getline(std::cin, input); std::istringstream iss(input); int token1; std::string token2; char token3; bool token4; iss \u003e\u003e token1 \u003e\u003e token2 \u003e\u003e token3 \u003e\u003e token4; std::cout \u003c\u003c \"Token 1: \" \u003c\u003c token1 \u003c\u003c std::endl; std::cout \u003c\u003c \"Token 2: \" \u003c\u003c token2 \u003c\u003c std::endl; std::cout \u003c\u003c \"Token 3: \" \u003c\u003c token3 \u003c\u003c std::endl; std::cout \u003c\u003c \"Token 4: \" \u003c\u003c token4 \u003c\u003c std::endl; return 0; } 上面的例子中写入了cin的情况后面的lecture中会提到，正常的cin遇见空格就会停止读取，使用getline的话遇见的是\\n，上面输入的是16.9 Ounces . -38271，那么通过istringstream把字符串包成一个输入流，去解析的时候\ntoken1 : 读int看到 '1''6''.''9'， '.' 对 int 无效，于是停在 ‘.’，结果 token1 = 16 token2 : 跳过 '.' 前的空白，从 '.' 开始读 string，string 对 '.' 是合法字符，会读到 \".\"（后面空白为止） token3 : 跳过空白，读下一个 char，得到 'O' token4 : 读取下一个那么就是U stringstream positioning functions oss.str()：把当前缓冲区内容取成 std::string tellp()/seekp()：输出位置指针（put pointer） tellg()/seekg()：输入位置指针（get pointer） #include #include int main() { std::ostringstream oss(\"ABCDEF\"); oss.seekp(3); oss \u003c\u003c \"Z\"; auto pos = oss.tellp(); std::cout \u003c\u003c \"Position before writing Z: \" \u003c\u003c pos \u003c\u003c \" \" \u003c\u003c oss.str() \u003c\u003c std::endl; return 0; } stringToInteger and state bits goodbit (G)：一切正常，可以继续读写\nfailbit (F)：上一次操作失败（比如类型不匹配），之后所有操作都会被卡死\neofbit (E)：读到了缓冲区结尾（EOF）\nbadbit (B)：严重错误（IO 崩溃、设备坏了之类）\n这里了解了一个好的编程方式，主要针对于if else可以直接转化为? :表达式，看起来简洁也好很多\nvoid printStateBits(const istream\u0026 iss) { cout \u003c\u003c \"State bits: \"; cout \u003c\u003c (iss.good() ? \"G\" : \"-\"); cout \u003c\u003c (iss.fail() ? \"F\" : \"-\"); cout \u003c\u003c (iss.eof() ? \"E\" : \"-\"); cout \u003c\u003c (iss.bad() ? \"B\" : \"-\"); cout \u003c\u003c '\\n'; } 对于要实现的stringToInteger如下所示：\n#include #include int stringtoint(const std::string\u0026 str) { std::istringstream iss(str); int value; char remain; if (!(iss \u003e\u003e value) || (iss \u003e\u003e remain)) { throw std::domain_error(\"not a pure integer\"); } return value; } int main() { std::cout \u003c\u003c \"input str: \"; std::string input; std::getline(std::cin, input); int number = stringtoint(input); std::cout \u003c\u003c \"Converted integer: \" \u003c\u003c number \u003c\u003c std::endl; return 0; } Lecture 2: Streams II 这个鬼调试搞了半天！因为cppdbg不太兼容console，导致会卡死很裂开，换成lldb可以了\n{ \"version\": \"0.2.0\", \"configurations\": [ { \"name\": \"codeLLDB\", \"type\": \"lldb\", \"request\": \"launch\", \"program\": \"${fileDirname}/${fileBasenameNoExtension}\", \"args\": [], \"cwd\": \"${fileDirname}\", \"preLaunchTask\": \"build c++\", \"terminal\": \"integrated\" } ] } cout \u0026\u0026 cin \u0026\u0026 getline cin：标准输入流（从终端/键盘方向来，但不是“直接从键盘读”） cout：标准输出流（往终端打印，但不是“立刻显示”）\nstream = buffer + position pointer + state bits 的抽象\ncin在读我们键盘输入的内容，当我们的键盘回车后，系统会把这一行(包括 \\n)交给cin的buffer cin \u003e\u003e x并不是直接读键盘，而是buffer里面有内容就从buffer中读，buffer中没有内容才会卡住等带我们的输入，相当于只是从buffer中按照规则取字符，并移动读指针\ncin \u003e\u003e 规则:\n先 consume all whitespaces （空格、换行 \\n、tab……），比如读取字符前面有这些的话会略过这些然后开始读 读取 token一般是到空白位置 对于int/double这种基本类型，会尽可能读出一个变量所需的最大字符，从86.2提取int，会得到86，读指针停在小数点. #include int main() { std::string name; int age; std::string response; std::cin \u003e\u003e name; std::cin \u003e\u003e age; std::cout \u003c\u003c name \u003c\u003c age; std::cin \u003e\u003e response; return 0; } 这个例子中假设我输入的是loxic null那么当age的位置的时候，想读int后，会先跳过空白读取的时候，读int失败，fall bit被打开，fallbit开了后，后面的cin都会失败\ncout这里开始补充一下，比如我们代码是cout \u003c\u003c \"hello\"，这个并不能保证立刻出现在终端中，因为它可能先进入cout的输出缓冲区，这里补充一下输入(cin)操作都会 flush cout，endl以及std::flush都会强制刷新\n#include int main() { std::cout \u003c\u003c \"Hello, World!\"; std::flush(std::cout); return 0; } 对于cin的问题，cin会把整行输入放进buffer，但\u003e\u003e是按空白分token抽取，这里会很容易出现问题\n这里引入了一个新的东西叫做getline，会读取到\\n\n#include #include int getInteger(const std::string\u0026 prompt = \"integer: \", const std::string\u0026 reprompt = \"Please enter a valid \") { while(true) { std::cout \u003c\u003c prompt; std::string line; int value; char trash; if(!std::getline(std::cin, line)) throw std::domain_error(\"[shortened]\"); std::istringstream iss(line); if(iss \u003e\u003e value \u0026\u0026 !(iss \u003e\u003e trash)) return value; std::cout \u003c\u003c reprompt; } } int main() { std::cout \u003c\u003c getInteger() \u003c\u003c std::endl; return 0; } \u003e\u003e和getline混用的话，这里要注意下，\u003e\u003e会把分隔符留在缓冲区内，而getline不会跳过最开始的空白区域，直接从当前的位置读取到\\n 所以最好不用混着使用，如果要使用记得使用ignore()\n#include #include int main() { std::istringstream iss(\"16.9 Ounces\\n Pack of 12\"); std::string str; iss \u003e\u003e str; std::string line; std::getline(iss, line); std::cout \u003c\u003c \"First word: \" \u003c\u003c str \u003c\u003c std::endl; std::cout \u003c\u003c \"Remaining line: \" \u003c\u003c line \u003c\u003c std::endl; return 0; } First word: 16.9 Remaining line: Ounces 输出结果是，会发现getline读取给line变量的时候会有空格，那么加上一个iss.ignore()去除第一个字符就可以把空格去掉\n去看一下源码会知道很多 我们的输入会通过sentry来进行检查，这里会按照skipws跳过前导的空白\n后面可以看到时sgetc取出来检查再进行sbumpc消费，所以到空格的时候检查没通过就不会消费，就会导致了分割的剩余\npromptUserForFile challenge 写一个函数：提示用户输入文件名，尝试打开ifstream，如果打不开就reprompt，最后返回有效文件名\n#include #include #include std::string promptUserForFile(std::ifstream\u0026 stream, std::string prompt = \"input your file name: \", std::string reprompt = \"false again, \") { std::string filename; while(true) { std::cout \u003c\u003c prompt; if(!getline(std::cin,filename)) throw std::domain_error(\"input error\"); stream.clear(); stream.open(filename); if (stream.is_open()) { return filename; } std::cout \u003c\u003c reprompt; } } int main() { std::ifstream file; std::cout \u003c\u003c promptUserForFile(file) \u003c\u003c std::endl; return 0; } modern c++ types size_t size_t 多用于索引/大小，无符号的整数，一般str.size()的返回类型通常是size_t（无符号），处理字符串的时候要小心如果字符串是空串的时候，一定要注意会不会出现无符号下溢的情况\n// 有警告：signed 和 unsigned 比较 for (int i = 0; i \u003c str.size(); ++i) { ... } // 正确写法 for (size_t i = 0; i \u003c str.size(); ++i) { ... } // 这个函数对空字符串会出bug！ string chopBothEnds(const string\u0026 str) { for (size_t i = 1; i \u003c str.size()-1; ++i) { // str.size()-1 下溢！ result += str[i]; } } trip: 如果想调试g++ -g -o xxx xxx.cpp\nauto 让编译器自动推导类型：\nauto x = 3.14; // double auto name = \"Avery\"; // const char*（C字符串，不是string！） auto name2 = string{\"Avery\"}; // string auto copy = vec; // 完整拷贝 auto\u0026 ref = vec; // 引用，不拷贝 auto 会丢弃 const 和引用\nconst string\u0026 s = getStr(); auto x = s; // x 是 string（不是 const string\u0026），会拷贝 const auto\u0026 y = s; // 这样才保留 const 引用 用 auto 的时机：\n迭代器类型太长时 类型从上下文很明显时 lambda 表达式（必须用 auto） 函数返回类型（尽量别用，可读性差） pair \u0026\u0026 tuple #include int main() { //两个值的组合 auto var1 = std::make_pair(1, 2); //多个值的组合 auto var2 = std::make_tuple(3, 4, \"hi\", 5); //取的方法 std::cout \u003c\u003c \"var1: \" \u003c\u003c var1.first \u003c\u003c \", \" \u003c\u003c var1.second \u003c\u003c std::endl; std::cout \u003c\u003c \"var2: \" \u003c\u003c std::get\u003c0\u003e(var2) \u003c\u003c \", \" \u003c\u003c std::get\u003c1\u003e(var2) \u003c\u003c \", \" \u003c\u003c std::get\u003c2\u003e(var2) \u003c\u003c \", \" \u003c\u003c std::get\u003c3\u003e(var2) \u003c\u003c std::endl; //拷贝 auto [a ,b] = var1; std::cout \u003c\u003c \"a: \" \u003c\u003c a \u003c\u003c \", b: \" \u003c\u003c b \u003c\u003c std::endl; //引用，为了防止被篡改，加上const const auto\u0026 [x, y, z, w] = var2; std::cout \u003c\u003c \"x: \" \u003c\u003c std::get\u003c0\u003e(var2) \u003c\u003c std::endl; return 0; } struct #include struct Discount { double discountFactor; int expirationDate; std::string nameOfDiscount; }; int main() { auto coupon = Discount{0.9, 30, \"New Years\"}; // 统一初始化 coupon.discountFactor = 0.8; auto [factor, date, name] = coupon; // 结构化绑定 std::cout \u003c\u003c \"Discount Factor: \" \u003c\u003c factor \u003c\u003c std::endl; std::cout \u003c\u003c \"Expiration Date: \" \u003c\u003c date \u003c\u003c std::endl; std::cout \u003c\u003c \"Name of Discount: \" \u003c\u003c name \u003c\u003c std::endl; } References string tea = \"Ito-En\"; string copy = tea; // copy 是独立副本 string\u0026 ref = tea; // ref 是 tea 的别名 tea[1] = 'a'; // tea 变了，ref 也变（因为是同一个东西） copy[2] = 'b'; // 只改 copy，tea 不变 ref[3] = 'c'; // 改 ref 就是改 tea 永远不要返回局部变量的引用\nchar\u0026 bad(string\u0026 s) { string local = s; return local[0]; // 函数结束 local 被销毁，引用悬空！ } 类型转换 double d = 3.4; int i = static_cast\u003cint\u003e(d); // 显式转换，i = 3 double d2 = 6; // 隐式提升，d2 = 6.0 Uniform Initialization 用 {} 来初始化几乎所有东西：\nvector\u003cint\u003e vec{3, 1, 4, 1, 5, 9}; pair\u003cint, int\u003e p{1, 2}; return {min, max}; // 函数返回 pair 时 Lecture 3: Sequence Containers what about STL 其实这节课，一直在介绍STL带来的方便和比较好的东西 STL:\n容器（Containers） — 存放数据的\"盒子\" 迭代器（Iterators） — 用来遍历容器的\"指针\" 算法（Algorithms） — 对容器中的数据做操作（排序、查找等） 函子/仿函数（Functors） — 像函数一样使用的对象 适配器（Adaptors） — 在容器基础上做限制，形成新的数据结构（如栈、队列） Sequence Containers 序列容器就是\"按顺序存放元素\"的容器\nstd::vector vector 就是一个可以自动扩容的数组, 可以把它想象成一个能自动变长的书架\nstd::vector\u003cint\u003e vec; //空vector std::vector\u003cint\u003e vec(5); // 5个元素都是0 std::vector\u003cint\u003e vec(5, 10); // 5个元素都是10 std::vector\u003cint\u003e vec{1, 2, 3}; // 初始化列表 使用方法：\n//创建 std::vector\u003cint\u003e vec(3); //空vector vec = {1 ,3 ,7}; //vector添加元素只能添加在尾部 vec.push_back(9); //添加元素 std::cout \u003c\u003c \"第一个元素: \" \u003c\u003c vec.front() \u003c\u003c std::endl; //访问第一个元素 std::cout \u003c\u003c \"最后一个元素: \" \u003c\u003c vec.back() \u003c\u003c std::endl; //访问最后一个元素 std::cout \u003c\u003c \"下标访问: \" \u003c\u003c vec[0] \u003c\u003c std::endl; //不检查越界 std::cout \u003c\u003c \"at访问: \" \u003c\u003c vec.at(0) \u003c\u003c std::endl; //检查越界 //删除元素 vec.pop_back(); //删除最后一个元素 vec.erase(vec.begin()); //删除第一个元素 //其他使用方法 vec.clear(); //清空vector vec.size(); //获取vector大小 vec.empty(); //检查vector是否为空 遍历vector的方法\nvector\u003cstring\u003e v = {\"A\", \"B\", \"C\"}; // 方式1：经典 for 循环（注意用 size_t） for (size_t i = 0; i \u003c v.size(); ++i) { cout \u003c\u003c v[i] \u003c\u003c endl; } // 方式2：范围 for 循环（更简洁，推荐！） for (string elem : v) { cout \u003c\u003c elem \u003c\u003c endl; } // 方式3：引用遍历（避免拷贝，性能更好） for (const string\u0026 elem : v) { cout \u003c\u003c elem \u003c\u003c endl; } 这是是推荐方式2和3的，告别之前c写法的方式1，对于2和3的区别就是string elem每次循环都会拷贝一个元素出来，而const string\u0026 elem 不是拷贝而是引用，那么如果vector里面元素很多的话，肯定是引用遍历速度是最快的\n关于vector 的性能问题：push_front，课程里引入了一个问题，为什么vector里没有push_front\n如果有push_front的话，假设如果有 n 个元素，就需要挪 n 次 → 时间复杂度 O(n)，很慢（疯狂动物城里的闪电是吧！）\n所以 vector 故意不提供 push_front，避免不小心写出低效的代码\nstd::deque 所以引出了一个新的东西：叫做双端队列，解决了 vector 不能高效头部插入的问题\n#include #include int main() { std::deque\u003cint\u003e deq{1, 2, 3, 4, 5}; deq.push_back(6); // Adds 6 to the end of the deque deq.push_front(0); // Adds 0 to the front of the deque // 打印每个元素的地址，观察 deque 的分块内存布局 for(const auto\u0026 elem : deq) { printf(\"Element: %d, Address: %p\\n\", elem, (void*)\u0026elem); } deq.pop_back(); // Removes the last element (6) deq.pop_front(); // Removes the first element (0) std::cout \u003c\u003c deq.front() \u003c\u003c std::endl; // Outputs the first element (1) std::cout \u003c\u003c deq.back() \u003c\u003c std::endl; // Outputs the last element (5) return 0; } Element: 0, Address: 0x909000ffc Element: 1, Address: 0x1008ce390 Element: 2, Address: 0x1008ce394 Element: 3, Address: 0x1008ce398 Element: 4, Address: 0x1008ce39c Element: 5, Address: 0x1008ce3a0 Element: 6, Address: 0x1008ce3a4 deque 不是像 vector 那样用一整块连续内存，而是用多个小块内存，通过一个索引表把它们串起来\n所以：头部插入时，只要在第一个块的前面加元素就行（或者分配一个新块），不需要移动其他元素 → O(1)\n那么大部分时候用 vector 就够了，只有当你确实需要频繁在头部插入/删除时，才用 deque，deque对数据在中间位置的取值的效率并没有 vector 快\nContainer Adaptors 适配器是在已有容器上面加了使用限制，让它变成特定的数据结构\n为什么要加限制: 因为限制能防止误用，让代码意图更清晰，当你看到代码用了 stack，立刻就知道这里是后进先出的逻辑\nstack = deque + 限制（只允许 push_back 和 pop_back，只能看 top） queue = deque + 限制（只允许 push_back 和 pop_front）\nstack 栈像盘子一样，满足的要求为只能从顶部放入，顶部取出，后进先出的原则\n#include #include int main() { std::stack\u003cint\u003e myStack; myStack.push(1); // [1] myStack.push(2); // [1, 2] myStack.push(3); // [1, 2, 3] std::cout \u003c\u003c \"Top element: \" \u003c\u003c myStack.top() \u003c\u003c std::endl; // Output: 3 myStack.pop(); // [1, 2] } 这个样子来说，底层实际上就是deque，但是只暴露了 push_back(push), pop_back(pop), back(top)的接口\nqueue 队列就像排队买奶茶，先来的先服务，先来先出\n#include #include int main() { std::queue\u003cint\u003e q; q.push(1); q.push(2); q.push(3); std::cout \u003c\u003c \"Front element: \" \u003c\u003c q.front() \u003c\u003c std::endl; // Output: 1 std::cout \u003c\u003c \"Back element: \" \u003c\u003c q.back() \u003c\u003c std::endl; // Output: 3 q.pop(); // Remove the front element (1) } 本质上是对 deque 的封装：用 push_back 入队，用 pop_front出队\nLecture 4: Associative Containers 关联容器和序列容器最大的特点就是：关联容器没有\"顺序\"的概念，数据不是通过下标访问的，而是通过\"键\"（key）访问的\nC++ 提供了4种关联容器：\nstd::map 有序的键值对（key-value），key 自动排序 std::set 有序的集合，只有 key，没有 value std::unordered_map 无序的键值对，基于哈希表 std::unordered_set 无序的集合，基于哈希表 map 和 set是有序的：\n内部用平衡二叉搜索树（通常是红黑树）实现 key 必须支持 \u003c（小于号）比较 遍历时按 key 排好序输出 适合需要范围查询的场景 unordered_map 和 unordered_set 是无序的：\n内部用哈希表实现 key 必须有对应的 hash 函数 单个元素的查找更快（平均 O(1) vs O(log n)） 遍历顺序不确定 如果你只需要快速查找某个 key 是否存在或获取对应的 value，用 unordered 版本，如果需要有序遍历，用有序版本\nstd::map std::map\u003cstring, int\u003e mymap; // 插入 mymap[\"hello\"] = 1; // 两种访问方式的区别——非常重要！ mymap.at(\"hello\"); // key 不存在时抛异常（安全） mymap[\"hello\"]; // key 不存在时会自动创建一个默认值的条目！（危险） mymap[“newkey”] 如果 “newkey” 不存在，会自动插入一个 value 为默认值（int 的话是0）的键值对 mymap.count(key)，返回0表示不存在，返回1表示存在\n#include #include int main() { std::map\u003cstd::string, int\u003e map_value; map_value[\"one\"] = 1; map_value[\"rrr\"] = 2; std::cout \u003c\u003c map_value.count(\"one\") \u003c\u003c std::endl; map_value.erase(\"one\"); std::map\u003cstd::string, int\u003e::iterator i = map_value.begin(); while(i != map_value.end()) { std::cout \u003c\u003c i-\u003efirst \u003c\u003c i-\u003esecond \u003c\u003c std::endl; ++i; } return 0; } std::set set 本质上就是一个只有 key 没有 value 的 map 可以理解为：set 中的每个元素的\"存在\"就是它的 value（在就是 true，不在就是 false）\nset 的方法和 map 基本一样，只是没有 [] 和 .at() 这种用key取value的操作\n#include #include int main() { std::set\u003cint\u003e set_value; set_value.insert(1); set_value.insert(2); set_value.insert(3); std::cout \u003c\u003c set_value.count(3) \u003c\u003c std::endl; set_value.erase(3); std::cout \u003c\u003c set_value.count(3) \u003c\u003c std::endl; return 0; } Iterators 为什么要有迭代器，序列容器可以用 for(int i = 0; i \u003c size; i++) 来遍历，但关联容器没有下标，没有\"第几个\"的概念，怎么遍历，可以使用迭代器，迭代器就像一个\"指针\"，它指向容器中的某个元素，可以把它想象成一个书签——它告诉你当前在哪个位置\n迭代器把非线性的集合（比如树结构的 set）变成一个可以线性遍历的序列\n创建迭代器： set\u003cint\u003e::iterator iter = mySet.begin(); // 指向\"第一个\"元素 解引用： cout \u003c\u003c *iter \u003c\u003c endl; // 用 * 号取出迭代器指向的值 推进（前进到下一个元素）： ++iter; // 向前移动一步 比较（判断是否结束）： if (iter == mySet.end()) { // 已经遍历完了 } set\u003cint\u003e::iterator iter; for (iter = mySet.begin(); iter != mySet.end(); ++iter) { cout \u003c\u003c *iter \u003c\u003c endl; } mySet.end() 指向的是最后一个元素的后面一个位置（past-the-end），不是最后一个元素本身\n迭代器map 和 set的区别就是，map 迭代器是一个 std::pair的结构\n#include #include #include int main() { std::map\u003cint, std::set\u003cint\u003e\u003e myMap; myMap[1].insert(10); myMap[1].insert(20); myMap[2].insert(30); std::map\u003cint, std::set\u003cint\u003e\u003e::iterator it = myMap.begin(); std::set\u003cint\u003e::iterator setIt; while (it != myMap.end()) { std::cout \u003c\u003c \"Key: \" \u003c\u003c it-\u003efirst \u003c\u003c \" Values: \"; for (setIt = it-\u003esecond.begin(); setIt != it-\u003esecond.end(); ++setIt) { std::cout \u003c\u003c *setIt \u003c\u003c \" \"; } std::cout \u003c\u003c std::endl; ++it; } return 0; } Lecture 5: Advanced Containers and Iterators ",
+  "wordCount" : "6110",
+  "inLanguage": "en",
+  "image": "https://l0x1c.com/images/papermod-cover.png","datePublished": "2025-11-30T19:37:09+08:00",
+  "dateModified": "2025-11-30T19:37:09+08:00",
+  "author":{
+    "@type": "Person",
+    "name": "L0x1c"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://l0x1c.com/posts/cs106l/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "L0x1c's Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://l0x1c.com/favicon.ico"
+    }
+  }
+}
+</script>
+
+</head>
+
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="site-title" href="/" accesskey="h">L0x1c&rsquo;s Blog</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/archives/">Archive</a>
+    <a href="/categories/">Categories</a>
+    <a href="/tags/">Tags</a>
+    <a href="/search/" accesskey="/">Search</a>
+    <a href="/about/">About</a>
+    <button type="button" class="theme-toggle" id="theme-toggle" accesskey="t" title="Switch light / dark" aria-label="Switch between light and dark">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 1.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<main class="page" id="main">
+<article>
+  <header class="title-block">
+    <h1>Stanford CS106L Note (上)</h1>
+    <p class="byline">L0x1c</p>
+    <p class="dateline">
+      <time datetime="2025-11-30">2025-11-30</time> · 15 min
+    </p>
+  </header>
+  <div class="post-body">
+  
+<aside class="toc-rail">
+  <details class="toc">
+    <summary accesskey="c">Contents</summary>
+    <nav aria-label="Contents">
+      <ul>
+  <li><a href="#lecture-1-streams-i">Lecture 1: Streams I</a>
+    <ul>
+  <li><a href="#stringstream">stringstream</a>
+  </li>
+  <li><a href="#stringstream-formatted-io--">stringstream formatted i/o（&gt;&gt; / &lt;&lt;）</a>
+  </li>
+  <li><a href="#stringstream-positioning-functions">stringstream positioning functions</a>
+  </li>
+  <li><a href="#stringtointeger-and-state-bits">stringToInteger and state bits</a>
+  </li>
+</ul>
+
+  </li>
+  <li><a href="#lecture-2-streams-ii">Lecture 2: Streams II</a>
+    <ul>
+  <li><a href="#cout--cin--getline">cout &amp;&amp; cin &amp;&amp; getline</a>
+  </li>
+  <li><a href="#promptuserforfile-challenge">promptUserForFile challenge</a>
+  </li>
+  <li><a href="#modern-c-types">modern c&#43;&#43; types</a>
+    <ul>
+  <li><a href="#size_t">size_t</a>
+  </li>
+  <li><a href="#auto">auto</a>
+  </li>
+  <li><a href="#pair--tuple">pair &amp;&amp; tuple</a>
+  </li>
+  <li><a href="#struct">struct</a>
+  </li>
+  <li><a href="#references">References</a>
+  </li>
+  <li><a href="#%e7%b1%bb%e5%9e%8b%e8%bd%ac%e6%8d%a2">类型转换</a>
+  </li>
+  <li><a href="#uniform-initialization">Uniform Initialization</a>
+  </li>
+</ul>
+
+  </li>
+</ul>
+
+  </li>
+  <li><a href="#lecture-3-sequence-containers">Lecture 3: Sequence Containers</a>
+    <ul>
+  <li><a href="#what-about-stl">what about STL</a>
+  </li>
+  <li><a href="#sequence-containers">Sequence Containers</a>
+    <ul>
+  <li><a href="#stdvectort">std::vector&lt;T&gt;</a>
+  </li>
+  <li><a href="#stddequet">std::deque&lt;T&gt;</a>
+  </li>
+</ul>
+
+  </li>
+  <li><a href="#container-adaptors">Container Adaptors</a>
+    <ul>
+  <li><a href="#stack">stack</a>
+  </li>
+  <li><a href="#queue">queue</a>
+  </li>
+</ul>
+
+  </li>
+</ul>
+
+  </li>
+  <li><a href="#lecture-4-associative-containers">Lecture 4: Associative Containers</a>
+    <ul>
+  <li><a href="#stdmapt1-t2">std::map&lt;T1, T2&gt;</a>
+  </li>
+  <li><a href="#stdsett">std::set&lt;T&gt;</a>
+  </li>
+  <li><a href="#iterators">Iterators</a>
+  </li>
+</ul>
+
+  </li>
+  <li><a href="#lecture-5-advanced-containers-and-iterators">Lecture 5: Advanced Containers and Iterators</a>
+  </li>
+</ul>
+
+    </nav>
+  </details>
+</aside>
+
+  <div class="post-content">
+    <p>主要的笔记内容针对于<code>C++</code>相关的内容，主要针对的课程为<code>Stanford CS106L (2020)</code>的笔记，主要为后面的<code>xv6</code>写的前置笔记知识</p>
+<h1 id="lecture-1-streams-i">Lecture 1: Streams I<a class="anchor" href="#lecture-1-streams-i" aria-label="Link to this section">§</a></h1>
+<p><code>Streams</code> 主要的作用就是：外部设备 ↔ （字符缓冲区）<code>stream</code> ↔ 你的变量<code>（double、int、struct）</code></p>
+<h2 id="stringstream">stringstream<a class="anchor" href="#stringstream" aria-label="Link to this section">§</a></h2>
+<ul>
+<li><code>std::istringstream</code>: 输入字符串流（从<code>string</code> 中按类型提取）</li>
+<li><code>std::ostringstream</code>: 输出字符串流（往里面放入各种类型，得到<code>string</code>类型）</li>
+<li><code>std::stringstream</code>: 既能读又能写</li>
+</ul>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;sstream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// “16.9 Ounces”, pos at front
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">std</span><span class="o">::</span><span class="n">istringstream</span> <span class="nf">iss</span><span class="p">(</span><span class="s">&#34;16.9 Ounces&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">double</span> <span class="n">value</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">unit</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">iss</span> <span class="o">&gt;&gt;</span> <span class="n">value</span> <span class="o">&gt;&gt;</span> <span class="n">unit</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Value: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">value</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;, Unit: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">unit</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// Value: 16.9, Unit: Ounces
+</span></span></span></code></pre></div></div>
+<p>上面的例子可以看到输入字符串流中的<code>iss</code> -&gt; <code>16.9 Ounces</code>后面根据类型进行分类，因为中间遇见了空格进行了两个位置进行分割</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">// “Ito En Green Tea ”, pos at front
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">ostringstream</span> <span class="nf">oss</span><span class="p">(</span><span class="s">&#34;Ito En Green Tea &#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="n">oss</span> <span class="o">&lt;&lt;</span> <span class="mf">16.9</span> <span class="o">&lt;&lt;</span> <span class="s">&#34; Ounce&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">oss</span><span class="p">.</span><span class="nf">str</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="c1">// 16.9 Ounceen Tea 
+</span></span></span></code></pre></div></div>
+<p>上面的例子中的输出字符串流，指针进行因为是在字符串的最开始的位置开始的，所以内容会进行覆盖，这里就和PPT中的一个位置是一样的</p>
+<figure class="figure"><a href="/posts/cs106l/image.png" aria-label="Open image"><img src="/posts/cs106l/image.png" alt="" width="2038" height="924" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>如果想从字符串的最后面的位置开始进行拼接，可以使用方式<code>ate</code>或者直接使用<code>+</code></p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">// “Ito En Green Tea ”, pos at back
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">ostringstream</span> <span class="nf">oss</span><span class="p">(</span><span class="s">&#34;Ito En Green Tea &#34;</span><span class="p">,</span> <span class="n">std</span><span class="o">::</span><span class="n">stringstream</span><span class="o">::</span><span class="n">ate</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="n">oss</span> <span class="o">&lt;&lt;</span> <span class="mf">16.9</span> <span class="o">&lt;&lt;</span> <span class="s">&#34; Ounce&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">oss</span><span class="p">.</span><span class="nf">str</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">valuestr</span> <span class="o">=</span> <span class="s">&#34;16.9&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">result</span> <span class="o">=</span> <span class="s">&#34;Ito En Green Tea &#34;</span> <span class="o">+</span> <span class="n">valuestr</span> <span class="o">+</span> <span class="s">&#34; Ounce&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">result</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//Ito En Green Tea 16.9 Ounce
+</span></span></span><span class="line"><span class="cl"><span class="c1">//Ito En Green Tea 16.9 Ounce
+</span></span></span></code></pre></div></div>
+<h2 id="stringstream-formatted-io--">stringstream formatted i/o（&gt;&gt; / &lt;&lt;）<a class="anchor" href="#stringstream-formatted-io--" aria-label="Link to this section">§</a></h2>
+<p><code>&lt;&lt;</code>：把变量转成字符，用于将数据推送到流对象中
+<code>&gt;&gt;</code>：从缓冲区读取下一个 <code>token</code>，按变量类型解析</p>
+<figure class="figure"><a href="/posts/cs106l/image-1.png" aria-label="Open image"><img src="/posts/cs106l/image-1.png" alt="" width="1976" height="966" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>什么属于空白分隔符：空格，<code>\t</code>，<code>\n</code>等等可以被隔开的片段</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">//16.9 Ounces .   -38271
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Enter a string: &#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">input</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="nf">getline</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="p">,</span> <span class="n">input</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">istringstream</span> <span class="nf">iss</span><span class="p">(</span><span class="n">input</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">double</span> <span class="n">token1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">token2</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="kt">char</span> <span class="n">token3</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="kt">bool</span> <span class="n">token4</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">iss</span> <span class="o">&gt;&gt;</span> <span class="n">token1</span> <span class="o">&gt;&gt;</span> <span class="n">token2</span> <span class="o">&gt;&gt;</span> <span class="n">token3</span> <span class="o">&gt;&gt;</span> <span class="n">token4</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Token 1: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">token1</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Token 2: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">token2</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Token 3: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">token3</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Token 4: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">token4</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//Enter a string: 16.9 Ounces .   -38271
+</span></span></span><span class="line"><span class="cl"><span class="c1">//Token 1: 16.9
+</span></span></span><span class="line"><span class="cl"><span class="c1">//Token 2: Ounces
+</span></span></span><span class="line"><span class="cl"><span class="c1">//Token 3: .
+</span></span></span><span class="line"><span class="cl"><span class="c1">//Token 4: 1
+</span></span></span></code></pre></div></div>
+<figure class="figure"><a href="/posts/cs106l/image-2.png" aria-label="Open image"><img src="/posts/cs106l/image-2.png" alt="" width="1996" height="1012" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;sstream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//16.9 Ounces .   -38271
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Enter a string: &#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">input</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="nf">getline</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="p">,</span> <span class="n">input</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">istringstream</span> <span class="nf">iss</span><span class="p">(</span><span class="n">input</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">token1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">token2</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">char</span> <span class="n">token3</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">bool</span> <span class="n">token4</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">iss</span> <span class="o">&gt;&gt;</span> <span class="n">token1</span> <span class="o">&gt;&gt;</span> <span class="n">token2</span> <span class="o">&gt;&gt;</span> <span class="n">token3</span> <span class="o">&gt;&gt;</span> <span class="n">token4</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Token 1: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">token1</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Token 2: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">token2</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Token 3: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">token3</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Token 4: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">token4</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<p>上面的例子中写入了<code>cin</code>的情况后面的<code>lecture</code>中会提到，正常的<code>cin</code>遇见空格就会停止读取，使用getline的话遇见的是<code>\n</code>，上面输入的是<code>16.9 Ounces .   -38271</code>，那么通过<code>istringstream</code>把字符串包成一个输入流，去解析的时候</p>
+<ul>
+<li><code>token1</code> : 读<code>int</code>看到 <code>'1''6''.''9'</code>， <code>'.'</code> 对 int 无效，于是停在 &lsquo;.&rsquo;，结果 <code>token1 = 16</code></li>
+<li><code>token2</code> : 跳过 <code>'.'</code> 前的空白，从 <code>'.'</code> 开始读 <code>string</code>，<code>string</code> 对 <code>'.'</code> 是合法字符，会读到 <code>&quot;.&quot;</code>（后面空白为止）</li>
+<li><code>token3</code> : 跳过空白，读下一个 <code>char</code>，得到 <code>'O'</code></li>
+<li><code>token4</code> : 读取下一个那么就是<code>U</code></li>
+</ul>
+<h2 id="stringstream-positioning-functions">stringstream positioning functions<a class="anchor" href="#stringstream-positioning-functions" aria-label="Link to this section">§</a></h2>
+<ul>
+<li><code>oss.str()</code>：把当前缓冲区内容取成 <code>std::string</code></li>
+<li><code>tellp()/seekp()</code>：输出位置指针<code>（put pointer）</code></li>
+<li><code>tellg()/seekg()</code>：输入位置指针（<code>get pointer）</code></li>
+</ul>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;sstream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">ostringstream</span> <span class="nf">oss</span><span class="p">(</span><span class="s">&#34;ABCDEF&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">oss</span><span class="p">.</span><span class="nf">seekp</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">oss</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Z&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">auto</span> <span class="n">pos</span> <span class="o">=</span> <span class="n">oss</span><span class="p">.</span><span class="nf">tellp</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Position before writing Z: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">pos</span> <span class="o">&lt;&lt;</span> <span class="s">&#34; &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">oss</span><span class="p">.</span><span class="nf">str</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<h2 id="stringtointeger-and-state-bits">stringToInteger and state bits<a class="anchor" href="#stringtointeger-and-state-bits" aria-label="Link to this section">§</a></h2>
+<ul>
+<li>
+<p><code>goodbit (G)</code>：一切正常，可以继续读写</p>
+</li>
+<li>
+<p><code>failbit (F)</code>：上一次操作失败（比如类型不匹配），之后所有操作都会被卡死</p>
+</li>
+<li>
+<p><code>eofbit (E)</code>：读到了缓冲区结尾（EOF）</p>
+</li>
+<li>
+<p><code>badbit (B)</code>：严重错误（IO 崩溃、设备坏了之类）</p>
+</li>
+</ul>
+<p>这里了解了一个好的编程方式，主要针对于<code>if else</code>可以直接转化为<code>? :</code>表达式，看起来简洁也好很多</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">printStateBits</span><span class="p">(</span><span class="k">const</span> <span class="n">istream</span><span class="o">&amp;</span> <span class="n">iss</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;State bits: &#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">iss</span><span class="p">.</span><span class="nf">good</span><span class="p">()</span> <span class="o">?</span> <span class="s">&#34;G&#34;</span> <span class="o">:</span> <span class="s">&#34;-&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">iss</span><span class="p">.</span><span class="nf">fail</span><span class="p">()</span> <span class="o">?</span> <span class="s">&#34;F&#34;</span> <span class="o">:</span> <span class="s">&#34;-&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">iss</span><span class="p">.</span><span class="nf">eof</span><span class="p">()</span> <span class="o">?</span> <span class="s">&#34;E&#34;</span> <span class="o">:</span> <span class="s">&#34;-&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="p">(</span><span class="n">iss</span><span class="p">.</span><span class="nf">bad</span><span class="p">()</span> <span class="o">?</span> <span class="s">&#34;B&#34;</span> <span class="o">:</span> <span class="s">&#34;-&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="sc">&#39;\n&#39;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<p>对于要实现的<code>stringToInteger</code>如下所示：</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;sstream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">stringtoint</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span> <span class="n">str</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">istringstream</span> <span class="nf">iss</span><span class="p">(</span><span class="n">str</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">value</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">char</span> <span class="n">remain</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="p">(</span><span class="n">iss</span> <span class="o">&gt;&gt;</span> <span class="n">value</span><span class="p">)</span> <span class="o">||</span> <span class="p">(</span><span class="n">iss</span> <span class="o">&gt;&gt;</span> <span class="n">remain</span><span class="p">))</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">throw</span> <span class="n">std</span><span class="o">::</span><span class="nf">domain_error</span><span class="p">(</span><span class="s">&#34;not a pure integer&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="n">value</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;input str: &#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">input</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="nf">getline</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="p">,</span> <span class="n">input</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">number</span> <span class="o">=</span> <span class="nf">stringtoint</span><span class="p">(</span><span class="n">input</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Converted integer: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">number</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<h1 id="lecture-2-streams-ii">Lecture 2: Streams II<a class="anchor" href="#lecture-2-streams-ii" aria-label="Link to this section">§</a></h1>
+<p>这个鬼调试搞了半天！因为<code>cppdbg</code>不太兼容<code>console</code>，导致会卡死很裂开，换成<code>lldb</code>可以了</p>
+<div class="listing" data-lang="json"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-json" data-lang="json"><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nt">&#34;version&#34;</span><span class="p">:</span> <span class="s2">&#34;0.2.0&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="nt">&#34;configurations&#34;</span><span class="p">:</span> <span class="p">[</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="nt">&#34;name&#34;</span><span class="p">:</span> <span class="s2">&#34;codeLLDB&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">            <span class="nt">&#34;type&#34;</span><span class="p">:</span> <span class="s2">&#34;lldb&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">            <span class="nt">&#34;request&#34;</span><span class="p">:</span> <span class="s2">&#34;launch&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">            <span class="nt">&#34;program&#34;</span><span class="p">:</span> <span class="s2">&#34;${fileDirname}/${fileBasenameNoExtension}&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">            <span class="nt">&#34;args&#34;</span><span class="p">:</span> <span class="p">[],</span>
+</span></span><span class="line"><span class="cl">            <span class="nt">&#34;cwd&#34;</span><span class="p">:</span> <span class="s2">&#34;${fileDirname}&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">            <span class="nt">&#34;preLaunchTask&#34;</span><span class="p">:</span> <span class="s2">&#34;build c++&#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">            <span class="nt">&#34;terminal&#34;</span><span class="p">:</span> <span class="s2">&#34;integrated&#34;</span> 
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">]</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<h2 id="cout--cin--getline">cout &amp;&amp; cin &amp;&amp; getline<a class="anchor" href="#cout--cin--getline" aria-label="Link to this section">§</a></h2>
+<p><code>cin</code>：标准输入流（从终端/键盘方向来，但不是“直接从键盘读”）
+<code>cout</code>：标准输出流（往终端打印，但不是“立刻显示”）</p>
+<p><code>stream = buffer + position pointer + state bits</code> 的抽象</p>
+<p><code>cin</code>在读我们键盘输入的内容，当我们的键盘回车后，系统会把这一行<code>(包括 \n)</code>交给<code>cin</code>的<code>buffer</code>
+<code>cin &gt;&gt; x</code>并不是直接读键盘，而是<code>buffer</code>里面有内容就从<code>buffer</code>中读，<code>buffer</code>中没有内容才会卡住等带我们的输入，相当于只是从<code>buffer</code>中按照规则取字符，并移动读指针</p>
+<p><code>cin &gt;&gt;</code> 规则:</p>
+<ul>
+<li>先 <code>consume all whitespaces （空格、换行 \n、tab……）</code>，比如读取字符前面有这些的话会略过这些然后开始读</li>
+<li>读取 <code>token</code>一般是到空白位置</li>
+<li>对于<code>int/double</code>这种基本类型，会尽可能读出一个变量所需的最大字符，从<code>86.2</code>提取<code>int</code>，会得到<code>86</code>，读指针停在小数点<code>.</code></li>
+</ul>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">name</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">age</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">response</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">name</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">age</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">name</span> <span class="o">&lt;&lt;</span> <span class="n">age</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cin</span> <span class="o">&gt;&gt;</span> <span class="n">response</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<p>这个例子中假设我输入的是<code>loxic null</code>那么当<code>age</code>的位置的时候，想读<code>int</code>后，会先跳过空白读取的时候，读<code>int</code>失败，<code>fall bit</code>被打开，<code>fallbit</code>开了后，后面的<code>cin</code>都会失败</p>
+<p><code>cout</code>这里开始补充一下，比如我们代码是<code>cout &lt;&lt; &quot;hello&quot;</code>，这个并不能保证立刻出现在终端中，因为它可能先进入<code>cout</code>的输出缓冲区，这里补充一下输入<code>(cin)</code>操作都会 <code>flush cout</code>，<code>endl</code>以及<code>std::flush</code>都会强制刷新</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Hello, World!&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">flush</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">cout</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<p>对于<code>cin</code>的问题，<code>cin</code>会把整行输入放进<code>buffer</code>，但<code>&gt;&gt;</code>是按空白分<code>token</code>抽取，这里会很容易出现问题</p>
+<p>这里引入了一个新的东西叫做<code>getline</code>，会读取到<code>\n</code></p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;sstream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">getInteger</span><span class="p">(</span><span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span> <span class="n">prompt</span> <span class="o">=</span> <span class="s">&#34;integer: &#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">               <span class="k">const</span> <span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="o">&amp;</span> <span class="n">reprompt</span> <span class="o">=</span> <span class="s">&#34;Please enter a valid &#34;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">while</span><span class="p">(</span><span class="nb">true</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">prompt</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">line</span><span class="p">;</span> <span class="kt">int</span> <span class="n">value</span><span class="p">;</span> <span class="kt">char</span> <span class="n">trash</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span><span class="p">(</span><span class="o">!</span><span class="n">std</span><span class="o">::</span><span class="nf">getline</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="p">,</span> <span class="n">line</span><span class="p">))</span> <span class="n">throw</span> <span class="n">std</span><span class="o">::</span><span class="nf">domain_error</span><span class="p">(</span><span class="s">&#34;[shortened]&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="n">std</span><span class="o">::</span><span class="n">istringstream</span> <span class="nf">iss</span><span class="p">(</span><span class="n">line</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span><span class="p">(</span><span class="n">iss</span> <span class="o">&gt;&gt;</span> <span class="n">value</span> <span class="o">&amp;&amp;</span> <span class="o">!</span><span class="p">(</span><span class="n">iss</span> <span class="o">&gt;&gt;</span> <span class="n">trash</span><span class="p">))</span> <span class="k">return</span> <span class="n">value</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">reprompt</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="nf">getInteger</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<p><code>&gt;&gt;</code>和<code>getline</code>混用的话，这里要注意下，<code>&gt;&gt;</code>会把分隔符留在缓冲区内，而<code>getline</code>不会跳过最开始的空白区域，直接从当前的位置读取到<code>\n</code>
+所以最好不用混着使用，如果要使用记得使用<code>ignore()</code></p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;sstream&gt; </span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">istringstream</span> <span class="nf">iss</span><span class="p">(</span><span class="s">&#34;16.9 Ounces</span><span class="se">\n</span><span class="s"> Pack of 12&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">iss</span> <span class="o">&gt;&gt;</span> <span class="n">str</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">line</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="nf">getline</span><span class="p">(</span><span class="n">iss</span><span class="p">,</span> <span class="n">line</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;First word: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">str</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Remaining line: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">line</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">First word: 16.9
+</span></span><span class="line"><span class="cl">Remaining line:  Ounces</span></span></code></pre></div></div>
+<p>输出结果是，会发现<code>getline</code>读取给<code>line</code>变量的时候会有空格，那么加上一个<code>iss.ignore()</code>去除第一个字符就可以把空格去掉</p>
+<p>去看一下源码会知道很多
+<span class="figure"><a href="/posts/cs106l/image-3.png" aria-label="Open image"><img src="/posts/cs106l/image-3.png" alt="" width="2088" height="1698" loading="lazy" decoding="async"></a><span class="figcaption"></span></span></p>
+<p>我们的输入会通过<code>sentry</code>来进行检查，这里会按照<code>skipws</code>跳过前导的空白</p>
+<figure class="figure"><a href="/posts/cs106l/image-4.png" aria-label="Open image"><img src="/posts/cs106l/image-4.png" alt="" width="1902" height="750" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>后面可以看到时<code>sgetc</code>取出来检查再进行<code>sbumpc</code>消费，所以到空格的时候检查没通过就不会消费，就会导致了分割的剩余</p>
+<h2 id="promptuserforfile-challenge">promptUserForFile challenge<a class="anchor" href="#promptuserforfile-challenge" aria-label="Link to this section">§</a></h2>
+<p>写一个函数：提示用户输入文件名，尝试打开<code>ifstream</code>，如果打不开就<code>reprompt</code>，最后返回有效文件名</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;sstream&gt; </span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;fstream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="nf">promptUserForFile</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">ifstream</span><span class="o">&amp;</span> <span class="n">stream</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">                              <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">prompt</span> <span class="o">=</span> <span class="s">&#34;input your file name: &#34;</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">                              <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">reprompt</span> <span class="o">=</span> <span class="s">&#34;false again, &#34;</span><span class="p">)</span> 
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">filename</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">while</span><span class="p">(</span><span class="nb">true</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">prompt</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span><span class="p">(</span><span class="o">!</span><span class="nf">getline</span><span class="p">(</span><span class="n">std</span><span class="o">::</span><span class="n">cin</span><span class="p">,</span><span class="n">filename</span><span class="p">))</span> <span class="n">throw</span> <span class="n">std</span><span class="o">::</span><span class="nf">domain_error</span><span class="p">(</span><span class="s">&#34;input error&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        
+</span></span><span class="line"><span class="cl">        <span class="n">stream</span><span class="p">.</span><span class="nf">clear</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">        <span class="n">stream</span><span class="p">.</span><span class="nf">open</span><span class="p">(</span><span class="n">filename</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">stream</span><span class="p">.</span><span class="nf">is_open</span><span class="p">())</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="k">return</span> <span class="n">filename</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">reprompt</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">ifstream</span> <span class="n">file</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="nf">promptUserForFile</span><span class="p">(</span><span class="n">file</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<h2 id="modern-c-types">modern c++ types<a class="anchor" href="#modern-c-types" aria-label="Link to this section">§</a></h2>
+<h3 id="size_t">size_t<a class="anchor" href="#size_t" aria-label="Link to this section">§</a></h3>
+<p><code>size_t</code> 多用于索引/大小，无符号的整数，一般<code>str.size()</code>的返回类型通常是<code>size_t</code>（无符号），处理字符串的时候要小心如果字符串是空串的时候，一定要注意会不会出现无符号下溢的情况</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">// 有警告：signed 和 unsigned 比较
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">for</span> <span class="p">(</span><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">str</span><span class="p">.</span><span class="nf">size</span><span class="p">();</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span> <span class="p">...</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 正确写法
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">for</span> <span class="p">(</span><span class="kt">size_t</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">str</span><span class="p">.</span><span class="nf">size</span><span class="p">();</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span> <span class="p">...</span> <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 这个函数对空字符串会出bug！
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">string</span> <span class="nf">chopBothEnds</span><span class="p">(</span><span class="k">const</span> <span class="n">string</span><span class="o">&amp;</span> <span class="n">str</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="k">for</span> <span class="p">(</span><span class="kt">size_t</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">str</span><span class="p">.</span><span class="nf">size</span><span class="p">()</span><span class="o">-</span><span class="mi">1</span><span class="p">;</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span> <span class="c1">// str.size()-1 下溢！
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>        <span class="n">result</span> <span class="o">+=</span> <span class="n">str</span><span class="p">[</span><span class="n">i</span><span class="p">];</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<p>trip:
+如果想调试<code>g++ -g -o xxx xxx.cpp</code></p>
+<figure class="figure"><a href="/posts/cs106l/image-5.png" aria-label="Open image"><img src="/posts/cs106l/image-5.png" alt="" width="2476" height="576" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><h3 id="auto">auto<a class="anchor" href="#auto" aria-label="Link to this section">§</a></h3>
+<p>让编译器自动推导类型：</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">auto</span> <span class="n">x</span> <span class="o">=</span> <span class="mf">3.14</span><span class="p">;</span>          <span class="c1">// double
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">auto</span> <span class="n">name</span> <span class="o">=</span> <span class="s">&#34;Avery&#34;</span><span class="p">;</span>     <span class="c1">// const char*（C字符串，不是string！）
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">auto</span> <span class="n">name2</span> <span class="o">=</span> <span class="n">string</span><span class="p">{</span><span class="s">&#34;Avery&#34;</span><span class="p">};</span>  <span class="c1">// string
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">auto</span> <span class="n">copy</span> <span class="o">=</span> <span class="n">vec</span><span class="p">;</span>         <span class="c1">// 完整拷贝
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">auto</span><span class="o">&amp;</span> <span class="n">ref</span> <span class="o">=</span> <span class="n">vec</span><span class="p">;</span>         <span class="c1">// 引用，不拷贝
+</span></span></span></code></pre></div></div>
+<p>auto 会丢弃 const 和引用</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="k">const</span> <span class="n">string</span><span class="o">&amp;</span> <span class="n">s</span> <span class="o">=</span> <span class="nf">getStr</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl"><span class="k">auto</span> <span class="n">x</span> <span class="o">=</span> <span class="n">s</span><span class="p">;</span>       <span class="c1">// x 是 string（不是 const string&amp;），会拷贝
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">const</span> <span class="k">auto</span><span class="o">&amp;</span> <span class="n">y</span> <span class="o">=</span> <span class="n">s</span><span class="p">;</span> <span class="c1">// 这样才保留 const 引用
+</span></span></span></code></pre></div></div>
+<p>用 auto 的时机：</p>
+<ul>
+<li>迭代器类型太长时</li>
+<li>类型从上下文很明显时</li>
+<li>lambda 表达式（必须用 auto）</li>
+<li>函数返回类型（尽量别用，可读性差）</li>
+</ul>
+<h3 id="pair--tuple">pair &amp;&amp; tuple<a class="anchor" href="#pair--tuple" aria-label="Link to this section">§</a></h3>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//两个值的组合
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="k">auto</span> <span class="n">var1</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="nf">make_pair</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">//多个值的组合
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="k">auto</span> <span class="n">var2</span> <span class="o">=</span> <span class="n">std</span><span class="o">::</span><span class="nf">make_tuple</span><span class="p">(</span><span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="s">&#34;hi&#34;</span><span class="p">,</span> <span class="mi">5</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//取的方法
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;var1: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">var1</span><span class="p">.</span><span class="n">first</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;, &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">var1</span><span class="p">.</span><span class="n">second</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;var2: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">get</span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">(</span><span class="n">var2</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;, &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">get</span><span class="o">&lt;</span><span class="mi">1</span><span class="o">&gt;</span><span class="p">(</span><span class="n">var2</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;, &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">get</span><span class="o">&lt;</span><span class="mi">2</span><span class="o">&gt;</span><span class="p">(</span><span class="n">var2</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;, &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">get</span><span class="o">&lt;</span><span class="mi">3</span><span class="o">&gt;</span><span class="p">(</span><span class="n">var2</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//拷贝
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="k">auto</span> <span class="p">[</span><span class="n">a</span> <span class="p">,</span><span class="n">b</span><span class="p">]</span> <span class="o">=</span> <span class="n">var1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;a: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">a</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;, b: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">b</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//引用，为了防止被篡改，加上const
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="k">const</span> <span class="k">auto</span><span class="o">&amp;</span> <span class="p">[</span><span class="n">x</span><span class="p">,</span> <span class="n">y</span><span class="p">,</span> <span class="n">z</span><span class="p">,</span> <span class="n">w</span><span class="p">]</span> <span class="o">=</span> <span class="n">var2</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;x: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">get</span><span class="o">&lt;</span><span class="mi">0</span><span class="o">&gt;</span><span class="p">(</span><span class="n">var2</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<h3 id="struct">struct<a class="anchor" href="#struct" aria-label="Link to this section">§</a></h3>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="k">struct</span> <span class="nc">Discount</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">double</span> <span class="n">discountFactor</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">expirationDate</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">string</span> <span class="n">nameOfDiscount</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">};</span>  
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">    <span class="k">auto</span> <span class="n">coupon</span> <span class="o">=</span> <span class="n">Discount</span><span class="p">{</span><span class="mf">0.9</span><span class="p">,</span> <span class="mi">30</span><span class="p">,</span> <span class="s">&#34;New Years&#34;</span><span class="p">};</span>  <span class="c1">// 统一初始化
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">coupon</span><span class="p">.</span><span class="n">discountFactor</span> <span class="o">=</span> <span class="mf">0.8</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">auto</span> <span class="p">[</span><span class="n">factor</span><span class="p">,</span> <span class="n">date</span><span class="p">,</span> <span class="n">name</span><span class="p">]</span> <span class="o">=</span> <span class="n">coupon</span><span class="p">;</span>  <span class="c1">// 结构化绑定
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Discount Factor: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">factor</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Expiration Date: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">date</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Name of Discount: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">name</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<h3 id="references">References<a class="anchor" href="#references" aria-label="Link to this section">§</a></h3>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="n">string</span> <span class="n">tea</span> <span class="o">=</span> <span class="s">&#34;Ito-En&#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="n">string</span> <span class="n">copy</span> <span class="o">=</span> <span class="n">tea</span><span class="p">;</span>   <span class="c1">// copy 是独立副本
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">string</span><span class="o">&amp;</span> <span class="n">ref</span> <span class="o">=</span> <span class="n">tea</span><span class="p">;</span>   <span class="c1">// ref 是 tea 的别名
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl"><span class="n">tea</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="sc">&#39;a&#39;</span><span class="p">;</span>   <span class="c1">// tea 变了，ref 也变（因为是同一个东西）
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">copy</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">=</span> <span class="sc">&#39;b&#39;</span><span class="p">;</span>  <span class="c1">// 只改 copy，tea 不变
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">ref</span><span class="p">[</span><span class="mi">3</span><span class="p">]</span> <span class="o">=</span> <span class="sc">&#39;c&#39;</span><span class="p">;</span>   <span class="c1">// 改 ref 就是改 tea
+</span></span></span></code></pre></div></div>
+<p>永远不要返回局部变量的引用</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="kt">char</span><span class="o">&amp;</span> <span class="n">bad</span><span class="p">(</span><span class="n">string</span><span class="o">&amp;</span> <span class="n">s</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">string</span> <span class="n">local</span> <span class="o">=</span> <span class="n">s</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="n">local</span><span class="p">[</span><span class="mi">0</span><span class="p">];</span>  <span class="c1">// 函数结束 local 被销毁，引用悬空！
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="p">}</span></span></span></code></pre></div></div>
+<h3 id="类型转换">类型转换<a class="anchor" href="#类型转换" aria-label="Link to this section">§</a></h3>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="kt">double</span> <span class="n">d</span> <span class="o">=</span> <span class="mf">3.4</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="n">i</span> <span class="o">=</span> <span class="k">static_cast</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span><span class="p">(</span><span class="n">d</span><span class="p">);</span>  <span class="c1">// 显式转换，i = 3
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="kt">double</span> <span class="n">d2</span> <span class="o">=</span> <span class="mi">6</span><span class="p">;</span>                 <span class="c1">// 隐式提升，d2 = 6.0
+</span></span></span></code></pre></div></div>
+<h3 id="uniform-initialization">Uniform Initialization<a class="anchor" href="#uniform-initialization" aria-label="Link to this section">§</a></h3>
+<p>用 {} 来初始化几乎所有东西：</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">vec</span><span class="p">{</span><span class="mi">3</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">5</span><span class="p">,</span> <span class="mi">9</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl"><span class="n">pair</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;</span> <span class="n">p</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl"><span class="k">return</span> <span class="p">{</span><span class="n">min</span><span class="p">,</span> <span class="n">max</span><span class="p">};</span>  <span class="c1">// 函数返回 pair 时
+</span></span></span></code></pre></div></div>
+<h1 id="lecture-3-sequence-containers">Lecture 3: Sequence Containers<a class="anchor" href="#lecture-3-sequence-containers" aria-label="Link to this section">§</a></h1>
+<h2 id="what-about-stl">what about STL<a class="anchor" href="#what-about-stl" aria-label="Link to this section">§</a></h2>
+<p>其实这节课，一直在介绍STL带来的方便和比较好的东西
+STL:</p>
+<ul>
+<li>容器（Containers） — 存放数据的&quot;盒子&quot;</li>
+<li>迭代器（Iterators） — 用来遍历容器的&quot;指针&quot;</li>
+<li>算法（Algorithms） — 对容器中的数据做操作（排序、查找等）</li>
+<li>函子/仿函数（Functors） — 像函数一样使用的对象</li>
+<li>适配器（Adaptors） — 在容器基础上做限制，形成新的数据结构（如栈、队列）</li>
+</ul>
+<h2 id="sequence-containers">Sequence Containers<a class="anchor" href="#sequence-containers" aria-label="Link to this section">§</a></h2>
+<p>序列容器就是&quot;按顺序存放元素&quot;的容器</p>
+<h3 id="stdvectort">std::vector&lt;T&gt;<a class="anchor" href="#stdvectort" aria-label="Link to this section">§</a></h3>
+<p>vector 就是一个可以自动扩容的数组, 可以把它想象成一个能自动变长的书架</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">vec</span><span class="p">;</span>   <span class="c1">//空vector
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="nf">vec</span><span class="p">(</span><span class="mi">5</span><span class="p">);</span> <span class="c1">// 5个元素都是0
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="nf">vec</span><span class="p">(</span><span class="mi">5</span><span class="p">,</span> <span class="mi">10</span><span class="p">);</span> <span class="c1">// 5个元素都是10
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">vec</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">};</span> <span class="c1">// 初始化列表
+</span></span></span></code></pre></div></div>
+<p>使用方法：</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="c1">//创建
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">vector</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">vec</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>   <span class="c1">//空vector
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">vec</span> <span class="o">=</span> <span class="p">{</span><span class="mi">1</span> <span class="p">,</span><span class="mi">3</span> <span class="p">,</span><span class="mi">7</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//vector添加元素只能添加在尾部
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">vec</span><span class="p">.</span><span class="n">push_back</span><span class="p">(</span><span class="mi">9</span><span class="p">);</span>   <span class="c1">//添加元素
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;第一个元素: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">vec</span><span class="p">.</span><span class="n">front</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>  <span class="c1">//访问第一个元素
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;最后一个元素: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">vec</span><span class="p">.</span><span class="n">back</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>   <span class="c1">//访问最后一个元素
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;下标访问: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">vec</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span> <span class="c1">//不检查越界
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;at访问: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">vec</span><span class="p">.</span><span class="n">at</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>  <span class="c1">//检查越界
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl"><span class="c1">//删除元素
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">vec</span><span class="p">.</span><span class="n">pop_back</span><span class="p">();</span>    <span class="c1">//删除最后一个元素
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">vec</span><span class="p">.</span><span class="n">erase</span><span class="p">(</span><span class="n">vec</span><span class="p">.</span><span class="n">begin</span><span class="p">());</span>   <span class="c1">//删除第一个元素
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl"><span class="c1">//其他使用方法
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">vec</span><span class="p">.</span><span class="n">clear</span><span class="p">();</span>  <span class="c1">//清空vector
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">vec</span><span class="p">.</span><span class="n">size</span><span class="p">();</span>   <span class="c1">//获取vector大小
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">vec</span><span class="p">.</span><span class="n">empty</span><span class="p">();</span>  <span class="c1">//检查vector是否为空
+</span></span></span></code></pre></div></div>
+<p>遍历vector的方法</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="n">vector</span><span class="o">&lt;</span><span class="n">string</span><span class="o">&gt;</span> <span class="n">v</span> <span class="o">=</span> <span class="p">{</span><span class="s">&#34;A&#34;</span><span class="p">,</span> <span class="s">&#34;B&#34;</span><span class="p">,</span> <span class="s">&#34;C&#34;</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 方式1：经典 for 循环（注意用 size_t）
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">for</span> <span class="p">(</span><span class="n">size_t</span> <span class="n">i</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span> <span class="n">i</span> <span class="o">&lt;</span> <span class="n">v</span><span class="p">.</span><span class="n">size</span><span class="p">();</span> <span class="o">++</span><span class="n">i</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">v</span><span class="p">[</span><span class="n">i</span><span class="p">]</span> <span class="o">&lt;&lt;</span> <span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 方式2：范围 for 循环（更简洁，推荐！）
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">for</span> <span class="p">(</span><span class="n">string</span> <span class="nl">elem</span> <span class="p">:</span> <span class="n">v</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">elem</span> <span class="o">&lt;&lt;</span> <span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 方式3：引用遍历（避免拷贝，性能更好）
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">for</span> <span class="p">(</span><span class="k">const</span> <span class="n">string</span><span class="o">&amp;</span> <span class="nl">elem</span> <span class="p">:</span> <span class="n">v</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">elem</span> <span class="o">&lt;&lt;</span> <span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<p>这是是推荐方式2和3的，告别之前c写法的方式1，对于2和3的区别就是string elem每次循环都会拷贝一个元素出来，而const string&amp; elem 不是拷贝而是引用，那么如果vector里面元素很多的话，肯定是引用遍历速度是最快的</p>
+<p>关于vector 的性能问题：push_front，课程里引入了一个问题，为什么vector里没有push_front</p>
+<p>如果有push_front的话，假设如果有 n 个元素，就需要挪 n 次 → 时间复杂度 O(n)，很慢（疯狂动物城里的闪电是吧！）</p>
+<p>所以 vector 故意不提供 push_front，避免不小心写出低效的代码</p>
+<h3 id="stddequet">std::deque&lt;T&gt;<a class="anchor" href="#stddequet" aria-label="Link to this section">§</a></h3>
+<p>所以引出了一个新的东西：叫做双端队列，解决了 vector 不能高效头部插入的问题</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;deque&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">deque</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">deq</span><span class="p">{</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">,</span> <span class="mi">4</span><span class="p">,</span> <span class="mi">5</span><span class="p">};</span>
+</span></span><span class="line"><span class="cl">    <span class="n">deq</span><span class="p">.</span><span class="nf">push_back</span><span class="p">(</span><span class="mi">6</span><span class="p">);</span> <span class="c1">// Adds 6 to the end of the deque
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">deq</span><span class="p">.</span><span class="nf">push_front</span><span class="p">(</span><span class="mi">0</span><span class="p">);</span> <span class="c1">// Adds 0 to the front of the deque
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// 打印每个元素的地址，观察 deque 的分块内存布局
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="k">for</span><span class="p">(</span><span class="k">const</span> <span class="k">auto</span><span class="o">&amp;</span> <span class="nl">elem</span> <span class="p">:</span> <span class="n">deq</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nf">printf</span><span class="p">(</span><span class="s">&#34;Element: %d, Address: %p</span><span class="se">\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="n">elem</span><span class="p">,</span> <span class="p">(</span><span class="kt">void</span><span class="o">*</span><span class="p">)</span><span class="o">&amp;</span><span class="n">elem</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">deq</span><span class="p">.</span><span class="nf">pop_back</span><span class="p">();</span> <span class="c1">// Removes the last element (6)
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">deq</span><span class="p">.</span><span class="nf">pop_front</span><span class="p">();</span> <span class="c1">// Removes the first element (0)
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">deq</span><span class="p">.</span><span class="nf">front</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span> <span class="c1">// Outputs the first element (1)
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">deq</span><span class="p">.</span><span class="nf">back</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span> <span class="c1">// Outputs the last element (5)
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="nl">Element</span><span class="p">:</span> <span class="mi">0</span><span class="p">,</span> <span class="nl">Address</span><span class="p">:</span> <span class="mh">0x909000ffc</span>
+</span></span><span class="line"><span class="cl"><span class="nl">Element</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="nl">Address</span><span class="p">:</span> <span class="mh">0x1008ce390</span>
+</span></span><span class="line"><span class="cl"><span class="nl">Element</span><span class="p">:</span> <span class="mi">2</span><span class="p">,</span> <span class="nl">Address</span><span class="p">:</span> <span class="mh">0x1008ce394</span>
+</span></span><span class="line"><span class="cl"><span class="nl">Element</span><span class="p">:</span> <span class="mi">3</span><span class="p">,</span> <span class="nl">Address</span><span class="p">:</span> <span class="mh">0x1008ce398</span>
+</span></span><span class="line"><span class="cl"><span class="nl">Element</span><span class="p">:</span> <span class="mi">4</span><span class="p">,</span> <span class="nl">Address</span><span class="p">:</span> <span class="mh">0x1008ce39c</span>
+</span></span><span class="line"><span class="cl"><span class="nl">Element</span><span class="p">:</span> <span class="mi">5</span><span class="p">,</span> <span class="nl">Address</span><span class="p">:</span> <span class="mh">0x1008ce3a0</span>
+</span></span><span class="line"><span class="cl"><span class="nl">Element</span><span class="p">:</span> <span class="mi">6</span><span class="p">,</span> <span class="nl">Address</span><span class="p">:</span> <span class="mh">0x1008ce3a4</span></span></span></code></pre></div></div>
+<p>deque 不是像 vector 那样用一整块连续内存，而是用多个小块内存，通过一个索引表把它们串起来</p>
+<p>所以：头部插入时，只要在第一个块的前面加元素就行（或者分配一个新块），不需要移动其他元素 → O(1)</p>
+<p>那么大部分时候用 vector 就够了，只有当你确实需要频繁在头部插入/删除时，才用 deque，deque对数据在中间位置的取值的效率并没有 vector 快</p>
+<h2 id="container-adaptors">Container Adaptors<a class="anchor" href="#container-adaptors" aria-label="Link to this section">§</a></h2>
+<p>适配器是在已有容器上面加了使用限制，让它变成特定的数据结构</p>
+<p>为什么要加限制: 因为限制能防止误用，让代码意图更清晰，当你看到代码用了 stack，立刻就知道这里是后进先出的逻辑</p>
+<p>stack = deque + 限制（只允许 push_back 和 pop_back，只能看 top）
+queue = deque + 限制（只允许 push_back 和 pop_front）</p>
+<h3 id="stack">stack<a class="anchor" href="#stack" aria-label="Link to this section">§</a></h3>
+<p>栈像盘子一样，满足的要求为只能从顶部放入，顶部取出，后进先出的原则</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;stack&gt;</span><span class="cp"> 
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">stack</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">myStack</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">myStack</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span> <span class="c1">// [1]
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">myStack</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span> <span class="c1">// [1, 2]
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">myStack</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span> <span class="c1">// [1, 2, 3]
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Top element: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">myStack</span><span class="p">.</span><span class="n">top</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span> <span class="c1">// Output: 3
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl">    <span class="n">myStack</span><span class="p">.</span><span class="n">pop</span><span class="p">();</span> <span class="c1">// [1, 2]
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="p">}</span></span></span></code></pre></div></div>
+<p>这个样子来说，底层实际上就是deque，但是只暴露了 push_back(push), pop_back(pop), back(top)的接口</p>
+<h3 id="queue">queue<a class="anchor" href="#queue" aria-label="Link to this section">§</a></h3>
+<p>队列就像排队买奶茶，先来的先服务，先来先出</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;queue&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">queue</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">q</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">q</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">q</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">q</span><span class="p">.</span><span class="n">push</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Front element: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">q</span><span class="p">.</span><span class="n">front</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span> <span class="c1">// Output: 1
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Back element: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">q</span><span class="p">.</span><span class="n">back</span><span class="p">()</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span> <span class="c1">// Output: 3
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl">    <span class="n">q</span><span class="p">.</span><span class="n">pop</span><span class="p">();</span> <span class="c1">// Remove the front element (1)
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="p">}</span></span></span></code></pre></div></div>
+<p>本质上是对 deque 的封装：用 push_back 入队，用 pop_front出队</p>
+<h1 id="lecture-4-associative-containers">Lecture 4: Associative Containers<a class="anchor" href="#lecture-4-associative-containers" aria-label="Link to this section">§</a></h1>
+<p>关联容器和序列容器最大的特点就是：关联容器没有&quot;顺序&quot;的概念，数据不是通过下标访问的，而是通过&quot;键&quot;（key）访问的</p>
+<p>C++ 提供了4种关联容器：</p>
+<ul>
+<li>std::map&lt;T1, T2&gt; 有序的键值对（key-value），key 自动排序</li>
+<li>std::set&lt;T&gt; 有序的集合，只有 key，没有 value</li>
+<li>std::unordered_map&lt;T1, T2&gt; 无序的键值对，基于哈希表</li>
+<li>std::unordered_set&lt;T&gt; 无序的集合，基于哈希表</li>
+</ul>
+<p>map 和 set是有序的：</p>
+<ul>
+<li>内部用平衡二叉搜索树（通常是红黑树）实现</li>
+<li>key 必须支持 &lt;（小于号）比较</li>
+<li>遍历时按 key 排好序输出</li>
+<li>适合需要范围查询的场景</li>
+</ul>
+<p>unordered_map 和 unordered_set 是无序的：</p>
+<ul>
+<li>内部用哈希表实现</li>
+<li>key 必须有对应的 hash 函数</li>
+<li>单个元素的查找更快（平均 O(1) vs O(log n)）</li>
+<li>遍历顺序不确定</li>
+</ul>
+<p>如果你只需要快速查找某个 key 是否存在或获取对应的 value，用 unordered 版本，如果需要有序遍历，用有序版本</p>
+<h2 id="stdmapt1-t2">std::map&lt;T1, T2&gt;<a class="anchor" href="#stdmapt1-t2" aria-label="Link to this section">§</a></h2>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="n">string</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;</span> <span class="n">mymap</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 插入
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">mymap</span><span class="p">[</span><span class="s">&#34;hello&#34;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">// 两种访问方式的区别——非常重要！
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">mymap</span><span class="p">.</span><span class="n">at</span><span class="p">(</span><span class="s">&#34;hello&#34;</span><span class="p">);</span>  <span class="c1">// key 不存在时抛异常（安全）
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="n">mymap</span><span class="p">[</span><span class="s">&#34;hello&#34;</span><span class="p">];</span>     <span class="c1">// key 不存在时会自动创建一个默认值的条目！（危险）
+</span></span></span></code></pre></div></div>
+<p>mymap[&ldquo;newkey&rdquo;] 如果 &ldquo;newkey&rdquo; 不存在，会自动插入一个 value 为默认值（int 的话是0）的键值对
+mymap.count(key)，返回0表示不存在，返回1表示存在</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;map&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;</span> <span class="n">map_value</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">map_value</span><span class="p">[</span><span class="s">&#34;one&#34;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">1</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">map_value</span><span class="p">[</span><span class="s">&#34;rrr&#34;</span><span class="p">]</span> <span class="o">=</span> <span class="mi">2</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">map_value</span><span class="p">.</span><span class="n">count</span><span class="p">(</span><span class="s">&#34;one&#34;</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">map_value</span><span class="p">.</span><span class="n">erase</span><span class="p">(</span><span class="s">&#34;one&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="n">std</span><span class="o">::</span><span class="n">string</span><span class="p">,</span> <span class="kt">int</span><span class="o">&gt;::</span><span class="n">iterator</span> <span class="n">i</span> <span class="o">=</span> <span class="n">map_value</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">while</span><span class="p">(</span><span class="n">i</span> <span class="o">!=</span> <span class="n">map_value</span><span class="p">.</span><span class="n">end</span><span class="p">())</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">i</span><span class="o">-&gt;</span><span class="n">first</span> <span class="o">&lt;&lt;</span> <span class="n">i</span><span class="o">-&gt;</span><span class="n">second</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="o">++</span><span class="n">i</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<h2 id="stdsett">std::set&lt;T&gt;<a class="anchor" href="#stdsett" aria-label="Link to this section">§</a></h2>
+<p>set 本质上就是一个只有 key 没有 value 的 map
+可以理解为：set 中的每个元素的&quot;存在&quot;就是它的 value（在就是 true，不在就是 false）</p>
+<p>set 的方法和 map 基本一样，只是没有 [] 和 .at() 这种用key取value的操作</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;set&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">set</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;</span> <span class="n">set_value</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">set_value</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">1</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">set_value</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">2</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">set_value</span><span class="p">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">set_value</span><span class="p">.</span><span class="n">count</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">set_value</span><span class="p">.</span><span class="n">erase</span><span class="p">(</span><span class="mi">3</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">set_value</span><span class="p">.</span><span class="n">count</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<h2 id="iterators">Iterators<a class="anchor" href="#iterators" aria-label="Link to this section">§</a></h2>
+<p>为什么要有迭代器，序列容器可以用 for(int i = 0; i &lt; size; i++) 来遍历，但关联容器没有下标，没有&quot;第几个&quot;的概念，怎么遍历，可以使用迭代器，迭代器就像一个&quot;指针&quot;，它指向容器中的某个元素，可以把它想象成一个书签——它告诉你当前在哪个位置</p>
+<p>迭代器把非线性的集合（比如树结构的 set）变成一个可以线性遍历的序列</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="err">创建迭代器：</span>
+</span></span><span class="line"><span class="cl"><span class="n">set</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;::</span><span class="n">iterator</span> <span class="n">iter</span> <span class="o">=</span> <span class="n">mySet</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span>  <span class="c1">// 指向&#34;第一个&#34;元素
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl"><span class="err">解引用：</span>
+</span></span><span class="line"><span class="cl"><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="o">*</span><span class="n">iter</span> <span class="o">&lt;&lt;</span> <span class="n">endl</span><span class="p">;</span>  <span class="c1">// 用 * 号取出迭代器指向的值
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl"><span class="err">推进（前进到下一个元素）：</span>
+</span></span><span class="line"><span class="cl"><span class="o">++</span><span class="n">iter</span><span class="p">;</span>  <span class="c1">// 向前移动一步
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl"><span class="err">比较（判断是否结束）：</span>
+</span></span><span class="line"><span class="cl"><span class="k">if</span> <span class="p">(</span><span class="n">iter</span> <span class="o">==</span> <span class="n">mySet</span><span class="p">.</span><span class="n">end</span><span class="p">())</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="c1">// 已经遍历完了
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">set</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;::</span><span class="n">iterator</span> <span class="n">iter</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="k">for</span> <span class="p">(</span><span class="n">iter</span> <span class="o">=</span> <span class="n">mySet</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span> <span class="n">iter</span> <span class="o">!=</span> <span class="n">mySet</span><span class="p">.</span><span class="n">end</span><span class="p">();</span> <span class="o">++</span><span class="n">iter</span><span class="p">)</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="o">*</span><span class="n">iter</span> <span class="o">&lt;&lt;</span> <span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<p>mySet.end() 指向的是最后一个元素的后面一个位置（past-the-end），不是最后一个元素本身</p>
+<p>迭代器map 和 set的区别就是，map 迭代器是一个 std::pair的结构</p>
+<div class="listing" data-lang="c&#43;&#43;"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c++" data-lang="c++"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;iostream&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;map&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;set&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="kt">int</span> <span class="nf">main</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="n">std</span><span class="o">::</span><span class="n">set</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&gt;</span> <span class="n">myMap</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">myMap</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">insert</span><span class="p">(</span><span class="mi">10</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">myMap</span><span class="p">[</span><span class="mi">1</span><span class="p">].</span><span class="n">insert</span><span class="p">(</span><span class="mi">20</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">myMap</span><span class="p">[</span><span class="mi">2</span><span class="p">].</span><span class="n">insert</span><span class="p">(</span><span class="mi">30</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">map</span><span class="o">&lt;</span><span class="kt">int</span><span class="p">,</span> <span class="n">std</span><span class="o">::</span><span class="n">set</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;&gt;::</span><span class="n">iterator</span> <span class="n">it</span> <span class="o">=</span> <span class="n">myMap</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="n">std</span><span class="o">::</span><span class="n">set</span><span class="o">&lt;</span><span class="kt">int</span><span class="o">&gt;::</span><span class="n">iterator</span> <span class="n">setIt</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="k">while</span> <span class="p">(</span><span class="n">it</span> <span class="o">!=</span> <span class="n">myMap</span><span class="p">.</span><span class="n">end</span><span class="p">())</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="s">&#34;Key: &#34;</span> <span class="o">&lt;&lt;</span> <span class="n">it</span><span class="o">-&gt;</span><span class="n">first</span> <span class="o">&lt;&lt;</span> <span class="s">&#34; Values: &#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="k">for</span> <span class="p">(</span><span class="n">setIt</span> <span class="o">=</span> <span class="n">it</span><span class="o">-&gt;</span><span class="n">second</span><span class="p">.</span><span class="n">begin</span><span class="p">();</span> <span class="n">setIt</span> <span class="o">!=</span> <span class="n">it</span><span class="o">-&gt;</span><span class="n">second</span><span class="p">.</span><span class="n">end</span><span class="p">();</span> <span class="o">++</span><span class="n">setIt</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="o">*</span><span class="n">setIt</span> <span class="o">&lt;&lt;</span> <span class="s">&#34; &#34;</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">        <span class="n">std</span><span class="o">::</span><span class="n">cout</span> <span class="o">&lt;&lt;</span> <span class="n">std</span><span class="o">::</span><span class="n">endl</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="o">++</span><span class="n">it</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<h1 id="lecture-5-advanced-containers-and-iterators">Lecture 5: Advanced Containers and Iterators<a class="anchor" href="#lecture-5-advanced-containers-and-iterators" aria-label="Link to this section">§</a></h1>
+
+  </div>
+</div>
+
+  <nav class="post-nav" aria-label="More posts">
+    <a href="/posts/dy_web_a_bogus/" rel="prev"><span>Older</span>dy a_bogus参数 逆向分析</a>
+    <a href="/posts/app-%E6%B5%81%E9%87%8F%E5%AE%89%E5%85%A8%E4%B8%8E%E5%8D%8F%E8%AE%AE%E9%80%86%E5%90%91/" rel="next"><span>Newer</span>App流量安全与协议逆向</a>
+  </nav>
+</article>
+</main>
+<footer class="site-footer">
+  <span>© L0x1c</span>
+  <span>Built with <a href="https://gohugo.io/" rel="noopener">Hugo</a> and <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener">PaperMod</a></span>
+</footer>
+<script defer src="/js/blog.5bb14e88d511b472c951e29d88d6af531c3ff2dbd858f4bbabdf0b781d0c3548.js" integrity="sha256-W7FOiNURtHLJUeKdiNavUxw/8tvYWPS7q98LeB0MNUg=" crossorigin="anonymous"></script>
+
+</body>
+
+</html>

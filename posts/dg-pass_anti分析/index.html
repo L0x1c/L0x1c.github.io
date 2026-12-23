@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+
+<title>关于CmRegisterCallback的检测/windows进程隐藏的问题 | L0x1c&#39;s Blog</title>
+<meta name="description" content="初步分析 分析到一个E语言的外挂, 但是说的是过检测的外挂, 分析一下, 直接ida一把梭大概看到有用的信息, 内部测试3-A.exe explorer.exe 打开外挂后看到的功能大概有这几个, 加载过检, 开始过检, 伪装进程, 隐藏进程这几个, 大概就能猜到肯定用到了驱动 跑起来后, 第一个功能是开始过检测, 发 …">
+<meta name="author" content="L0x1c">
+<link rel="canonical" href="https://l0x1c.com/posts/dg-pass_anti%E5%88%86%E6%9E%90/">
+<script>
+  (function () {
+    var theme = "light";
+    try { theme = localStorage.getItem("theme") || theme; } catch (e) {}
+    if (theme === "auto") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+
+<link rel="preload" href="/fonts/stix-two-text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/academic.min.25f533783bf9e2b6973352741aa6aac622a5a9384b80884cf1b0b51b0f3edbb2.css" integrity="sha256-JfUzeDv54raXM1J0GqaqxiKlqThLgIhM8bC1Gw8&#43;27I=" crossorigin="anonymous">
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" integrity="sha384-zh0CIslj+VczCZtlzBcjt5ppRcsAmDnRem7ESsYwWwg3m/OaJ2l4x7YBZl9Kxxib" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js" integrity="sha384-Rma6DA2IPUwhNxmrB/7S3Tno0YY7sFu9WSYMCuulLhIqYSGZ2gKCJWIqhBWqMQfh" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
+<script>
+  
+  function renderMath(element) {
+    if (typeof renderMathInElement !== "function") return;
+    renderMathInElement(element, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\[", right: "\\]", display: true},
+        {left: "$", right: "$", display: false},
+        {left: "\\(", right: "\\)", display: false}
+      ],
+      throwOnError: false
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function() { renderMath(document.body); });
+</script>
+<meta property="og:title" content="关于CmRegisterCallback的检测/windows进程隐藏的问题" />
+<meta property="og:description" content="初步分析
+分析到一个E语言的外挂, 但是说的是过检测的外挂, 分析一下, 直接ida一把梭大概看到有用的信息, 内部测试3-A.exe explorer.exe
+
+打开外挂后看到的功能大概有这几个, 加载过检, 开始过检, 伪装进程, 隐藏进程这几个, 大概就能猜到肯定用到了驱动
+
+跑起来后, 第一个功能是开始过检测, 发现修改了R3层的应用层访问的状态为拒绝
+
+直接打开process explorer, 可以发现进程的Protection属性变成了PsProtectedSignerWinTcb-Light, 这里的保护和今年的腾讯游戏安全初赛的那个是一样的PPL
+
+直接windbg看一下进程的EPROCESS结构, 可以看到Protection为0x61 -&gt; 0110 0001b, 可以看到修改的为PsProtectedTypeProtectedLight,PsProtectedSignerWinTcb" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://l0x1c.com/posts/dg-pass_anti%E5%88%86%E6%9E%90/" />
+<meta property="og:image" content="https://l0x1c.com/images/papermod-cover.png" />
+<meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2025-05-27T18:49:02+08:00" />
+<meta property="article:modified_time" content="2025-05-27T18:49:02+08:00" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://l0x1c.com/images/papermod-cover.png" />
+<meta name="twitter:title" content="关于CmRegisterCallback的检测/windows进程隐藏的问题"/>
+<meta name="twitter:description" content="初步分析
+分析到一个E语言的外挂, 但是说的是过检测的外挂, 分析一下, 直接ida一把梭大概看到有用的信息, 内部测试3-A.exe explorer.exe
+
+打开外挂后看到的功能大概有这几个, 加载过检, 开始过检, 伪装进程, 隐藏进程这几个, 大概就能猜到肯定用到了驱动
+
+跑起来后, 第一个功能是开始过检测, 发现修改了R3层的应用层访问的状态为拒绝
+
+直接打开process explorer, 可以发现进程的Protection属性变成了PsProtectedSignerWinTcb-Light, 这里的保护和今年的腾讯游戏安全初赛的那个是一样的PPL
+
+直接windbg看一下进程的EPROCESS结构, 可以看到Protection为0x61 -&gt; 0110 0001b, 可以看到修改的为PsProtectedTypeProtectedLight,PsProtectedSignerWinTcb"/>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://l0x1c.com/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "关于CmRegisterCallback的检测/windows进程隐藏的问题",
+      "item": "https://l0x1c.com/posts/dg-pass_anti%E5%88%86%E6%9E%90/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "关于CmRegisterCallback的检测/windows进程隐藏的问题",
+  "name": "关于CmRegisterCallback的检测\/windows进程隐藏的问题",
+  "description": "初步分析 分析到一个E语言的外挂, 但是说的是过检测的外挂, 分析一下, 直接ida一把梭大概看到有用的信息, 内部测试3-A.exe explorer.exe 打开外挂后看到的功能大概有这几个, 加载过检, 开始过检, 伪装进程, 隐藏进程这几个, 大概就能猜到肯定用到了驱动 跑起来后, 第一个功能是开始过检测, 发现修改了R3层的应用层访问的状态为拒绝 直接打开process explorer, 可以发现进程的Protection属性变成了PsProtectedSignerWinTcb-Light, 这里的保护和今年的腾讯游戏安全初赛的那个是一样的PPL 直接windbg看一下进程的EPROCESS结构, 可以看到Protection为0x61 -\u0026gt; 0110 0001b, 可以看到修改的为PsProtectedTypeProtectedLight,PsProtectedSignerWinTcb\n",
+  "keywords": [
+    
+  ],
+  "articleBody": "初步分析 分析到一个E语言的外挂, 但是说的是过检测的外挂, 分析一下, 直接ida一把梭大概看到有用的信息, 内部测试3-A.exe explorer.exe 打开外挂后看到的功能大概有这几个, 加载过检, 开始过检, 伪装进程, 隐藏进程这几个, 大概就能猜到肯定用到了驱动 跑起来后, 第一个功能是开始过检测, 发现修改了R3层的应用层访问的状态为拒绝 直接打开process explorer, 可以发现进程的Protection属性变成了PsProtectedSignerWinTcb-Light, 这里的保护和今年的腾讯游戏安全初赛的那个是一样的PPL 直接windbg看一下进程的EPROCESS结构, 可以看到Protection为0x61 -\u003e 0110 0001b, 可以看到修改的为PsProtectedTypeProtectedLight,PsProtectedSignerWinTcb\n//进程保护类型 typedef enum _PS_PROTECTED_TYPE { PsProtectedTypeNone = 0, PsProtectedTypeProtectedLight = 1, PsProtectedTypeProtected = 2 } PS_PROTECTED_TYPE, *PPS_PROTECTED_TYPE; //Audit 审计标志（很少使用） //Signer 签名了进程 typedef enum _PS_PROTECTED_SIGNER { PsProtectedSignerNone = 0, PsProtectedSignerAuthenticode, PsProtectedSignerCodeGen, PsProtectedSignerAntimalware, PsProtectedSignerLsa, PsProtectedSignerWindows, PsProtectedSignerWinTcb, PsProtectedSignerWinSystem, PsProtectedSignerApp, PsProtectedSignerMax } PS_PROTECTED_SIGNER, *PPS_PROTECTED_SIGNER; 直接把这个位置修改为0即可\nCmRegisterCallback 直接开始分析一下这个东西具体都干什么了吧, 可以打开了解到这个是一个E语言的东西, 并且他一定是有一个通信码在和什么东西通信的, 因为有一个点击事件, 直接ida开始分析, 打开后直接可以看到了一个地址，R3反正也是通信做的, 大部分功能应该是在驱动里，直接去驱动分析看一下 发现直接download可以的, 发现这个东西在疯狂套娃, ExAllocatePoolWithTag后创建一个系统线程, 线程的入口点就是申请的内存的位置, 由这个sys中藏的一个PE的oep的位置开始执行 直接双机调试开始搞一下, 还是老地方ioploaddriver, 直接下断释放的函数可以看到这个位置是一个PE 在StartRoutine下断看一下主要在做什么 经过分析后, 可以分析到它通过设置CmRegisterCallback注册表回调, 把代码放在这里开始执行用于隐藏自己的驱动代码 分析BE的时候发现实际上是有对这种情况进行检测的, BE中分别对进程线程回调, 以及注册表回调判断回调函数的其实位置是不是被hook, 是不是jmp reg的跳转来判断是不是有问题 直接打开BE逆向发现他取了CmUnRegisterCallback的特征, 因为这里存有相应的表, 里面存放了相对的地址和cookie\nlea rdx, [rsp+38h] lea rcx, [ntkrnlmp!CallbackListHead (fffff8015ea60920)] 直接跑通, 写个代码测试一下可不可以找到相应的位置\n#include PVOID GetCmCallbackListHead() { UNICODE_STRING ustr; RtlInitUnicodeString(\u0026ustr, L\"CmUnRegisterCallback\"); PUCHAR pBase = (PUCHAR)MmGetSystemRoutineAddress(\u0026ustr); if (!pBase) return NULL; for (PUCHAR p = pBase; p \u003c pBase + 0x1000; ++p) { if (!MmIsAddressValid(p) || !MmIsAddressValid(p + 6)) continue; if (p[0] == 0x48 \u0026\u0026 p[1] == 0x8D \u0026\u0026 p[2] == 0x0D \u0026\u0026 p[-5] == 0x48 \u0026\u0026 p[-4] == 0x8D \u0026\u0026 p[-3] == 0x54) { INT32 disp = *(INT32*)(p + 3); UINT64 off = 0; if (disp \u003c= 0) off = (UINT32)disp | 0xFFFFFFFF00000000ull; else off = (UINT32)disp; PUCHAR pListHead = p + off + 7; if (MmIsAddressValid(pListHead)) return pListHead; } } return NULL; } extern USHORT NtBuildNumber; void DumpCmRegisterCallback() { PVOID pListHead = GetCmCallbackListHead(); //DbgBreakPoint(); if (!pListHead) { DbgPrint(\"[-] CallbackListHead not found!\\n\"); return; } char* Head = (char*)pListHead; char* Entry = *(char**)Head; int idx = 0; ULONG_PTR Offset = 8; // Win7 SP1及以上偏移 if (NtBuildNumber \u003c= 7600) Offset = 0; // Win7 RTM及以下偏移 while (Entry \u0026\u0026 Entry != Head \u0026\u0026 MmIsAddressValid(Entry)) { char* p = Entry + Offset; ULONGLONG CallbackAddr = *((ULONGLONG*)p + 5); ULONGLONG Cookie = *((ULONGLONG*)p + 3); if (CallbackAddr \u003e= 0x8000000000000000ull \u0026\u0026 MmIsAddressValid((PVOID)CallbackAddr)) DbgPrint(\"[CMCallback %d] Callback: %p Cookie: %llx\\n\", idx, (PVOID)CallbackAddr, Cookie); Entry = *(char**)Entry; if (++idx \u003e 64) break; // 防止死循环 } } VOID DriverUnload(PDRIVER_OBJECT pDriver) { DbgPrint(\"Unload called!\\n\"); } NTSTATUS DriverEntry(PDRIVER_OBJECT pDriver, PUNICODE_STRING pReg) { DbgPrint(\"Driver Loaded\\n\"); pDriver-\u003eDriverUnload = DriverUnload; //DbgBreakPoint(); DumpCmRegisterCallback(); return STATUS_SUCCESS; } 可以找到相应的位置, 这里的check的就是模块的头部是jmp reg, 并且reg过去的地址是无模块地址 相应的BE的检测的伪代码 开始过检按钮 相应的回调的位置的check已经可以搞定, 继续分析点击过检测的时候一定会和驱动层进行通信, 直接在这个位置下断即可 点击开始过检, 可以知道流程为控制码0822 -\u003e 0814, 调试可以知道这里通过获取到Protection的offset获取的分别是自己本身的程序和smss.exe的Protection属性进行了交换\nPROCESS ffffc081d05ab080 SessionId: 1 Cid: 1010 Peb: e9f5789000 ParentCid: 0e34 DirBase: 1406a002 ObjectTable: ffff9d8e2a8f2c80 HandleCount: 47. Image: A.exe PROCESS ffffc081cd7634c0 SessionId: none Cid: 0208 Peb: 843a07b000 ParentCid: 0004 DirBase: 136b7b002 ObjectTable: ffff9d8e1f3768c0 HandleCount: 53. Image: smss.exe 因为smss.exe的EPROCESS他获取了后, 可以拿到该进程的保护属性和父进程的pid, 第二个操作就是交换了父进程的pid, 可以看到InheritedFromUniqueProcessId等于了4 取消就是explorer.exe的ParentCid和Protection赋值给了该被保护的程序 伪装进程按钮 获取自身和另一个进程的名字, 把名字复制到被保护的进程里 可以看到名字已经被修改成了explorer.exe 主要这个模块处理了很多peb里的信息这里省略一下有点多, github有一个比较好的项目很像这个模块https://github.com/zhuhuibeishadiao/PathModification\n进程隐藏按钮 发现比较有趣的事情, 好像ydark还是可以扫描到这个被隐藏的进程, 但是任务管理器的没了 看一下他是怎么做的, 他直接把+0x2e8 UniqueProcessId : (null)清空了, 所以任务管理器看不见 但是ydark为什么能看见, 研究了一下是通过句柄表来做的进程的遍历, 可以使用PspCidTable来做这个事情\n遍历PspCidTable枚举进程 PspCidTable这个位置需要通过特征码匹配来看一下是什么值 通过PsLookupProcessByProcessId的E8 call获取到地址后, 直接dq看一下, 这里大概说一下思路和找寻的方法, 代码就不贴了 dq pspcidtable获取了表的地址后, 实际上的类型是_HANDLE_TABLE类型, 可以看到tablecode的低两位代表句柄表的层数, 最多有三层 随便进一个看一下, 可以看到是加密的情况 win10的解密是\u003e\u003e 0x10 \u0026 0xfffffffffffffff0 解密后看一下EPROCESS, 发现是第一个的system 通过这个就可以遍历出id和对应的object, 但是如果要遍历进程的, 还要进行筛选需要知道一个东西叫做OBJECT_TYPE和OBJECT_HEADER, 实际上OBJECT_HEADER是在EPROCESS结构上面的\nkd\u003e dt _OBJECT_HEADER nt!_OBJECT_HEADER +0x000 PointerCount : Int8B +0x008 HandleCount : Int8B +0x008 NextToFree : Ptr64 Void +0x010 Lock : _EX_PUSH_LOCK +0x018 TypeIndex : UChar +0x019 TraceFlags : UChar +0x019 DbgRefTrace : Pos 0, 1 Bit +0x019 DbgTracePermanent : Pos 1, 1 Bit +0x01a InfoMask : UChar +0x01b Flags : UChar +0x01b NewObject : Pos 0, 1 Bit +0x01b KernelObject : Pos 1, 1 Bit +0x01b KernelOnlyAccess : Pos 2, 1 Bit +0x01b ExclusiveObject : Pos 3, 1 Bit +0x01b PermanentObject : Pos 4, 1 Bit +0x01b DefaultSecurityQuota : Pos 5, 1 Bit +0x01b SingleHandleEntry : Pos 6, 1 Bit +0x01b DeletedInline : Pos 7, 1 Bit +0x01c Reserved : Uint4B +0x020 ObjectCreateInfo : Ptr64 _OBJECT_CREATE_INFORMATION +0x020 QuotaBlockCharged : Ptr64 Void +0x028 SecurityDescriptor : Ptr64 Void +0x030 Body : _QUAD 那么windbg看一下这个结构, 判断类型主要的还是这个TypeIndex 这里的解密可以看一下ObGetObjectType 那么实际上的解密就是0xfa ^ 0x8f ^ 0x72 = 0x7 按照这个思路写的代码效果如下: ",
+  "wordCount" : "2522",
+  "inLanguage": "en",
+  "image": "https://l0x1c.com/images/papermod-cover.png","datePublished": "2025-05-27T18:49:02+08:00",
+  "dateModified": "2025-05-27T18:49:02+08:00",
+  "author":{
+    "@type": "Person",
+    "name": "L0x1c"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://l0x1c.com/posts/dg-pass_anti%E5%88%86%E6%9E%90/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "L0x1c's Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://l0x1c.com/favicon.ico"
+    }
+  }
+}
+</script>
+
+</head>
+
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="site-title" href="/" accesskey="h">L0x1c&rsquo;s Blog</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/archives/">Archive</a>
+    <a href="/categories/">Categories</a>
+    <a href="/tags/">Tags</a>
+    <a href="/search/" accesskey="/">Search</a>
+    <a href="/about/">About</a>
+    <button type="button" class="theme-toggle" id="theme-toggle" accesskey="t" title="Switch light / dark" aria-label="Switch between light and dark">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 1.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<main class="page" id="main">
+<article>
+  <header class="title-block">
+    <h1>关于CmRegisterCallback的检测/windows进程隐藏的问题</h1>
+    <p class="byline">L0x1c</p>
+    <p class="dateline">
+      <time datetime="2025-05-27">2025-05-27</time> · 5 min
+    </p>
+  </header>
+  <div class="post-body">
+  
+<aside class="toc-rail">
+  <details class="toc">
+    <summary accesskey="c">Contents</summary>
+    <nav aria-label="Contents">
+      <ul>
+  <li><a href="#%e5%88%9d%e6%ad%a5%e5%88%86%e6%9e%90">初步分析</a>
+  </li>
+  <li><a href="#cmregistercallback">CmRegisterCallback</a>
+  </li>
+  <li><a href="#%e5%bc%80%e5%a7%8b%e8%bf%87%e6%a3%80%e6%8c%89%e9%92%ae">开始过检按钮</a>
+  </li>
+  <li><a href="#%e4%bc%aa%e8%a3%85%e8%bf%9b%e7%a8%8b%e6%8c%89%e9%92%ae">伪装进程按钮</a>
+  </li>
+  <li><a href="#%e8%bf%9b%e7%a8%8b%e9%9a%90%e8%97%8f%e6%8c%89%e9%92%ae">进程隐藏按钮</a>
+  </li>
+  <li><a href="#%e9%81%8d%e5%8e%86pspcidtable%e6%9e%9a%e4%b8%be%e8%bf%9b%e7%a8%8b">遍历PspCidTable枚举进程</a>
+  </li>
+</ul>
+
+    </nav>
+  </details>
+</aside>
+
+  <div class="post-content">
+    <h2 id="初步分析">初步分析<a class="anchor" href="#初步分析" aria-label="Link to this section">§</a></h2>
+<p>分析到一个E语言的外挂, 但是说的是过检测的外挂, 分析一下, 直接ida一把梭大概看到有用的信息, <code>内部测试3-A.exe explorer.exe</code>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image.png" alt="" width="3337" height="1677" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+打开外挂后看到的功能大概有这几个, 加载过检, 开始过检, 伪装进程, 隐藏进程这几个, 大概就能猜到肯定用到了驱动
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-1.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-1.png" alt="" width="679" height="253" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+跑起来后, 第一个功能是开始过检测, 发现修改了<code>R3</code>层的应用层访问的状态为拒绝
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-2.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-2.png" alt="" width="2159" height="1246" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+直接打开process explorer, 可以发现进程的<code>Protection</code>属性变成了<code>PsProtectedSignerWinTcb-Light</code>, 这里的保护和今年的腾讯游戏安全初赛的那个是一样的<code>PPL</code>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-3.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-3.png" alt="" width="1631" height="594" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+直接<code>windbg</code>看一下进程的<code>EPROCESS</code>结构, 可以看到<code>Protection</code>为<code>0x61 -&gt; 0110 0001b</code>, 可以看到修改的为<code>PsProtectedTypeProtectedLight</code>,<code>PsProtectedSignerWinTcb</code></p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="c1">//进程保护类型
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">typedef</span> <span class="k">enum</span> <span class="n">_PS_PROTECTED_TYPE</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedTypeNone</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedTypeProtectedLight</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedTypeProtected</span> <span class="o">=</span> <span class="mi">2</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span> <span class="n">PS_PROTECTED_TYPE</span><span class="p">,</span> <span class="o">*</span><span class="n">PPS_PROTECTED_TYPE</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">//Audit 审计标志（很少使用）
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl"><span class="c1">//Signer 签名了进程
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span><span class="k">typedef</span> <span class="k">enum</span> <span class="n">_PS_PROTECTED_SIGNER</span> <span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedSignerNone</span> <span class="o">=</span> <span class="mi">0</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedSignerAuthenticode</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedSignerCodeGen</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedSignerAntimalware</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedSignerLsa</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedSignerWindows</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedSignerWinTcb</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedSignerWinSystem</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedSignerApp</span><span class="p">,</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PsProtectedSignerMax</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span> <span class="n">PS_PROTECTED_SIGNER</span><span class="p">,</span> <span class="o">*</span><span class="n">PPS_PROTECTED_SIGNER</span><span class="p">;</span></span></span></code></pre></div></div>
+<p><span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-4.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-4.png" alt="" width="1944" height="919" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+直接把这个位置修改为<code>0</code>即可</p>
+<h2 id="cmregistercallback">CmRegisterCallback<a class="anchor" href="#cmregistercallback" aria-label="Link to this section">§</a></h2>
+<p><span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-5.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-5.png" alt="" width="1569" height="663" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+直接开始分析一下这个东西具体都干什么了吧, 可以打开了解到这个是一个E语言的东西, 并且他一定是有一个通信码在和什么东西通信的, 因为有一个点击事件, 直接<code>ida</code>开始分析, 打开后直接可以看到了一个地址，<code>R3</code>反正也是通信做的, 大部分功能应该是在驱动里，直接去驱动分析看一下
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-6.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-6.png" alt="" width="1587" height="496" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+发现直接<code>download</code>可以的, 发现这个东西在疯狂套娃, <code>ExAllocatePoolWithTag</code>后创建一个系统线程, 线程的入口点就是申请的内存的位置, 由这个<code>sys</code>中藏的一个<code>PE</code>的<code>oep</code>的位置开始执行
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-7.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-7.png" alt="" width="1995" height="1224" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+直接双机调试开始搞一下, 还是老地方<code>ioploaddriver</code>, 直接下断释放的函数可以看到这个位置是一个<code>PE</code>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-8.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-8.png" alt="" width="2385" height="1453" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+在<code>StartRoutine</code>下断看一下主要在做什么
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-9.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-9.png" alt="" width="2358" height="1144" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+经过分析后, 可以分析到它通过设置<code>CmRegisterCallback</code>注册表回调, 把代码放在这里开始执行用于隐藏自己的驱动代码
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-10.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-10.png" alt="" width="2210" height="973" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+分析<code>BE</code>的时候发现实际上是有对这种情况进行检测的, BE中分别对进程线程回调, 以及注册表回调判断回调函数的其实位置是不是被hook, 是不是<code>jmp reg</code>的跳转来判断是不是有问题
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-11.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-11.png" alt="" width="1765" height="900" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+直接打开<code>BE</code>逆向发现他取了<code>CmUnRegisterCallback</code>的特征, 因为这里存有相应的表, 里面存放了相对的地址和<code>cookie</code></p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">lea     rdx, [rsp+38h]
+</span></span><span class="line"><span class="cl">lea     rcx, [ntkrnlmp!CallbackListHead (fffff8015ea60920)]</span></span></code></pre></div></div>
+<p><span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-12.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-12.png" alt="" width="1317" height="856" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+直接跑通, 写个代码测试一下可不可以找到相应的位置</p>
+<div class="listing" data-lang="c"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-c" data-lang="c"><span class="line"><span class="cl"><span class="cp">#include</span> <span class="cpf">&lt;ntddk.h&gt;</span><span class="cp">
+</span></span></span><span class="line"><span class="cl"><span class="cp"></span>
+</span></span><span class="line"><span class="cl"><span class="n">PVOID</span> <span class="nf">GetCmCallbackListHead</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">UNICODE_STRING</span> <span class="n">ustr</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">RtlInitUnicodeString</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ustr</span><span class="p">,</span> <span class="sa">L</span><span class="s">&#34;CmUnRegisterCallback&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PUCHAR</span> <span class="n">pBase</span> <span class="o">=</span> <span class="p">(</span><span class="n">PUCHAR</span><span class="p">)</span><span class="nf">MmGetSystemRoutineAddress</span><span class="p">(</span><span class="o">&amp;</span><span class="n">ustr</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">pBase</span><span class="p">)</span> <span class="k">return</span> <span class="nb">NULL</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="k">for</span> <span class="p">(</span><span class="n">PUCHAR</span> <span class="n">p</span> <span class="o">=</span> <span class="n">pBase</span><span class="p">;</span> <span class="n">p</span> <span class="o">&lt;</span> <span class="n">pBase</span> <span class="o">+</span> <span class="mh">0x1000</span><span class="p">;</span> <span class="o">++</span><span class="n">p</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="nf">MmIsAddressValid</span><span class="p">(</span><span class="n">p</span><span class="p">)</span> <span class="o">||</span> <span class="o">!</span><span class="nf">MmIsAddressValid</span><span class="p">(</span><span class="n">p</span> <span class="o">+</span> <span class="mi">6</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">            <span class="k">continue</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">p</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">==</span> <span class="mh">0x48</span> <span class="o">&amp;&amp;</span> <span class="n">p</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="mh">0x8D</span> <span class="o">&amp;&amp;</span> <span class="n">p</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span> <span class="o">==</span> <span class="mh">0x0D</span> <span class="o">&amp;&amp;</span>
+</span></span><span class="line"><span class="cl">            <span class="n">p</span><span class="p">[</span><span class="o">-</span><span class="mi">5</span><span class="p">]</span> <span class="o">==</span> <span class="mh">0x48</span> <span class="o">&amp;&amp;</span> <span class="n">p</span><span class="p">[</span><span class="o">-</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="mh">0x8D</span> <span class="o">&amp;&amp;</span> <span class="n">p</span><span class="p">[</span><span class="o">-</span><span class="mi">3</span><span class="p">]</span> <span class="o">==</span> <span class="mh">0x54</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="p">{</span>
+</span></span><span class="line"><span class="cl">            <span class="n">INT32</span> <span class="n">disp</span> <span class="o">=</span> <span class="o">*</span><span class="p">(</span><span class="n">INT32</span><span class="o">*</span><span class="p">)(</span><span class="n">p</span> <span class="o">+</span> <span class="mi">3</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">            <span class="n">UINT64</span> <span class="n">off</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="n">disp</span> <span class="o">&lt;=</span> <span class="mi">0</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">                <span class="n">off</span> <span class="o">=</span> <span class="p">(</span><span class="n">UINT32</span><span class="p">)</span><span class="n">disp</span> <span class="o">|</span> <span class="mh">0xFFFFFFFF00000000ull</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="k">else</span>
+</span></span><span class="line"><span class="cl">                <span class="n">off</span> <span class="o">=</span> <span class="p">(</span><span class="n">UINT32</span><span class="p">)</span><span class="n">disp</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">            <span class="n">PUCHAR</span> <span class="n">pListHead</span> <span class="o">=</span> <span class="n">p</span> <span class="o">+</span> <span class="n">off</span> <span class="o">+</span> <span class="mi">7</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">            <span class="k">if</span> <span class="p">(</span><span class="nf">MmIsAddressValid</span><span class="p">(</span><span class="n">pListHead</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">                <span class="k">return</span> <span class="n">pListHead</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="nb">NULL</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="k">extern</span> <span class="n">USHORT</span> <span class="n">NtBuildNumber</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="kt">void</span> <span class="nf">DumpCmRegisterCallback</span><span class="p">()</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="n">PVOID</span> <span class="n">pListHead</span> <span class="o">=</span> <span class="nf">GetCmCallbackListHead</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//DbgBreakPoint();
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl">    <span class="k">if</span> <span class="p">(</span><span class="o">!</span><span class="n">pListHead</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="nf">DbgPrint</span><span class="p">(</span><span class="s">&#34;[-] CallbackListHead not found!</span><span class="se">\n</span><span class="s">&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="k">return</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="kt">char</span><span class="o">*</span> <span class="n">Head</span> <span class="o">=</span> <span class="p">(</span><span class="kt">char</span><span class="o">*</span><span class="p">)</span><span class="n">pListHead</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">char</span><span class="o">*</span> <span class="n">Entry</span> <span class="o">=</span> <span class="o">*</span><span class="p">(</span><span class="kt">char</span><span class="o">**</span><span class="p">)</span><span class="n">Head</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="kt">int</span> <span class="n">idx</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">    <span class="n">ULONG_PTR</span> <span class="n">Offset</span> <span class="o">=</span> <span class="mi">8</span><span class="p">;</span>  <span class="c1">// Win7 SP1及以上偏移
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="k">if</span> <span class="p">(</span><span class="n">NtBuildNumber</span> <span class="o">&lt;=</span> <span class="mi">7600</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">        <span class="n">Offset</span> <span class="o">=</span> <span class="mi">0</span><span class="p">;</span>        <span class="c1">// Win7 RTM及以下偏移
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>
+</span></span><span class="line"><span class="cl">    <span class="k">while</span> <span class="p">(</span><span class="n">Entry</span> <span class="o">&amp;&amp;</span> <span class="n">Entry</span> <span class="o">!=</span> <span class="n">Head</span> <span class="o">&amp;&amp;</span> <span class="nf">MmIsAddressValid</span><span class="p">(</span><span class="n">Entry</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">    <span class="p">{</span>
+</span></span><span class="line"><span class="cl">        <span class="kt">char</span><span class="o">*</span> <span class="n">p</span> <span class="o">=</span> <span class="n">Entry</span> <span class="o">+</span> <span class="n">Offset</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="n">ULONGLONG</span> <span class="n">CallbackAddr</span> <span class="o">=</span> <span class="o">*</span><span class="p">((</span><span class="n">ULONGLONG</span><span class="o">*</span><span class="p">)</span><span class="n">p</span> <span class="o">+</span> <span class="mi">5</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">        <span class="n">ULONGLONG</span> <span class="n">Cookie</span> <span class="o">=</span> <span class="o">*</span><span class="p">((</span><span class="n">ULONGLONG</span><span class="o">*</span><span class="p">)</span><span class="n">p</span> <span class="o">+</span> <span class="mi">3</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="n">CallbackAddr</span> <span class="o">&gt;=</span> <span class="mh">0x8000000000000000ull</span> <span class="o">&amp;&amp;</span> <span class="nf">MmIsAddressValid</span><span class="p">((</span><span class="n">PVOID</span><span class="p">)</span><span class="n">CallbackAddr</span><span class="p">))</span>
+</span></span><span class="line"><span class="cl">            <span class="nf">DbgPrint</span><span class="p">(</span><span class="s">&#34;[CMCallback %d] Callback: %p Cookie: %llx</span><span class="se">\n</span><span class="s">&#34;</span><span class="p">,</span> <span class="n">idx</span><span class="p">,</span> <span class="p">(</span><span class="n">PVOID</span><span class="p">)</span><span class="n">CallbackAddr</span><span class="p">,</span> <span class="n">Cookie</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">        <span class="n">Entry</span> <span class="o">=</span> <span class="o">*</span><span class="p">(</span><span class="kt">char</span><span class="o">**</span><span class="p">)</span><span class="n">Entry</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">        <span class="k">if</span> <span class="p">(</span><span class="o">++</span><span class="n">idx</span> <span class="o">&gt;</span> <span class="mi">64</span><span class="p">)</span> <span class="k">break</span><span class="p">;</span> <span class="c1">// 防止死循环
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="p">}</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">VOID</span> <span class="nf">DriverUnload</span><span class="p">(</span><span class="n">PDRIVER_OBJECT</span> <span class="n">pDriver</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">DbgPrint</span><span class="p">(</span><span class="s">&#34;Unload called!</span><span class="se">\n</span><span class="s">&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">NTSTATUS</span> <span class="nf">DriverEntry</span><span class="p">(</span><span class="n">PDRIVER_OBJECT</span> <span class="n">pDriver</span><span class="p">,</span> <span class="n">PUNICODE_STRING</span> <span class="n">pReg</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="p">{</span>
+</span></span><span class="line"><span class="cl">    <span class="nf">DbgPrint</span><span class="p">(</span><span class="s">&#34;Driver Loaded</span><span class="se">\n</span><span class="s">&#34;</span><span class="p">);</span>
+</span></span><span class="line"><span class="cl">    <span class="n">pDriver</span><span class="o">-&gt;</span><span class="n">DriverUnload</span> <span class="o">=</span> <span class="n">DriverUnload</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    <span class="c1">//DbgBreakPoint();
+</span></span></span><span class="line"><span class="cl"><span class="c1"></span>    <span class="nf">DumpCmRegisterCallback</span><span class="p">();</span>
+</span></span><span class="line"><span class="cl">    <span class="k">return</span> <span class="n">STATUS_SUCCESS</span><span class="p">;</span>
+</span></span><span class="line"><span class="cl"><span class="p">}</span></span></span></code></pre></div></div>
+<p>可以找到相应的位置, 这里的<code>check</code>的就是模块的头部是<code>jmp reg</code>, 并且<code>reg</code>过去的地址是无模块地址
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-13.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-13.png" alt="" width="1143" height="258" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-14.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-14.png" alt="" width="1340" height="952" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+相应的<code>BE</code>的检测的伪代码
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-15.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-15.png" alt="" width="1631" height="1087" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-16.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-16.png" alt="" width="2334" height="1214" loading="lazy" decoding="async"></a><span class="figcaption"></span></span></p>
+<h2 id="开始过检按钮">开始过检按钮<a class="anchor" href="#开始过检按钮" aria-label="Link to this section">§</a></h2>
+<p>相应的回调的位置的<code>check</code>已经可以搞定, 继续分析点击过检测的时候一定会和驱动层进行通信, 直接在这个位置下断即可
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-17.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-17.png" alt="" width="2112" height="1192" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+点击开始过检, 可以知道流程为控制码<code>0822 -&gt; 0814</code>, 调试可以知道这里通过获取到<code>Protection</code>的<code>offset</code>获取的分别是自己本身的程序和<code>smss.exe</code>的<code>Protection</code>属性进行了交换</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">PROCESS ffffc081d05ab080
+</span></span><span class="line"><span class="cl">    SessionId: 1  Cid: 1010    Peb: e9f5789000  ParentCid: 0e34
+</span></span><span class="line"><span class="cl">    DirBase: 1406a002  ObjectTable: ffff9d8e2a8f2c80  HandleCount:  47.
+</span></span><span class="line"><span class="cl">    Image: A.exe
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">PROCESS ffffc081cd7634c0
+</span></span><span class="line"><span class="cl">    SessionId: none  Cid: 0208    Peb: 843a07b000  ParentCid: 0004
+</span></span><span class="line"><span class="cl">    DirBase: 136b7b002  ObjectTable: ffff9d8e1f3768c0  HandleCount:  53.
+</span></span><span class="line"><span class="cl">    Image: smss.exe</span></span></code></pre></div></div>
+<p><span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-19.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-19.png" alt="" width="2226" height="1021" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-18.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-18.png" alt="" width="2546" height="1109" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+因为<code>smss.exe</code>的<code>EPROCESS</code>他获取了后, 可以拿到该进程的保护属性和父进程的<code>pid</code>, 第二个操作就是交换了父进程的<code>pid</code>, 可以看到<code>InheritedFromUniqueProcessId</code>等于了<code>4</code>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-20.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-20.png" alt="" width="2556" height="1183" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+取消就是<code>explorer.exe</code>的<code>ParentCid</code>和<code>Protection</code>赋值给了该被保护的程序
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-21.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-21.png" alt="" width="1339" height="309" loading="lazy" decoding="async"></a><span class="figcaption"></span></span></p>
+<h2 id="伪装进程按钮">伪装进程按钮<a class="anchor" href="#伪装进程按钮" aria-label="Link to this section">§</a></h2>
+<p>获取自身和另一个进程的名字, 把名字复制到被保护的进程里
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-23.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-23.png" alt="" width="2452" height="1239" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-22.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-22.png" alt="" width="2559" height="1054" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+可以看到名字已经被修改成了<code>explorer.exe</code>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-24.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-24.png" alt="" width="1570" height="586" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+主要这个模块处理了很多<code>peb</code>里的信息这里省略一下有点多, <code>github</code>有一个比较好的项目很像这个模块<code>https://github.com/zhuhuibeishadiao/PathModification</code></p>
+<figure class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-26.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-26.png" alt="" width="1602" height="784" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><h2 id="进程隐藏按钮">进程隐藏按钮<a class="anchor" href="#进程隐藏按钮" aria-label="Link to this section">§</a></h2>
+<p>发现比较有趣的事情, 好像<code>ydark</code>还是可以扫描到这个被隐藏的进程, 但是任务管理器的没了
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-27.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-27.png" alt="" width="1545" height="802" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+看一下他是怎么做的, 他直接把<code>+0x2e8 UniqueProcessId  : (null)</code>清空了, 所以任务管理器看不见
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-29.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-29.png" alt="" width="2268" height="1077" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-28.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-28.png" alt="" width="1305" height="667" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+但是<code>ydark</code>为什么能看见, 研究了一下是通过句柄表来做的进程的遍历, 可以使用<code>PspCidTable</code>来做这个事情</p>
+<h2 id="遍历pspcidtable枚举进程">遍历PspCidTable枚举进程<a class="anchor" href="#遍历pspcidtable枚举进程" aria-label="Link to this section">§</a></h2>
+<p><code>PspCidTable</code>这个位置需要通过特征码匹配来看一下是什么值
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-31.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-31.png" alt="" width="1642" height="1027" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-30.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-30.png" alt="" width="2046" height="997" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+通过<code>PsLookupProcessByProcessId</code>的<code>E8 call</code>获取到地址后, 直接<code>dq</code>看一下, 这里大概说一下思路和找寻的方法, 代码就不贴了
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-33.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-33.png" alt="" width="1467" height="782" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<code>dq pspcidtable</code>获取了表的地址后, 实际上的类型是<code>_HANDLE_TABLE</code>类型, 可以看到<code>tablecode</code>的低两位代表句柄表的层数, 最多有三层
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-34.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-34.png" alt="" width="1421" height="545" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+随便进一个看一下, 可以看到是加密的情况
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-35.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-35.png" alt="" width="1091" height="292" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<code>win10</code>的解密是<code>&gt;&gt; 0x10 &amp; 0xfffffffffffffff0</code>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-36.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-36.png" alt="" width="2314" height="1130" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+解密后看一下<code>EPROCESS</code>, 发现是第一个的<code>system</code>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-37.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-37.png" alt="" width="1616" height="916" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+通过这个就可以遍历出<code>id</code>和对应的<code>object</code>, 但是如果要遍历进程的, 还要进行筛选需要知道一个东西叫做<code>OBJECT_TYPE</code>和<code>OBJECT_HEADER</code>, 实际上<code>OBJECT_HEADER</code>是在<code>EPROCESS</code>结构上面的</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">kd&gt; dt _OBJECT_HEADER
+</span></span><span class="line"><span class="cl">nt!_OBJECT_HEADER
+</span></span><span class="line"><span class="cl">   +0x000 PointerCount     : Int8B
+</span></span><span class="line"><span class="cl">   +0x008 HandleCount      : Int8B
+</span></span><span class="line"><span class="cl">   +0x008 NextToFree       : Ptr64 Void
+</span></span><span class="line"><span class="cl">   +0x010 Lock             : _EX_PUSH_LOCK
+</span></span><span class="line"><span class="cl">   +0x018 TypeIndex        : UChar
+</span></span><span class="line"><span class="cl">   +0x019 TraceFlags       : UChar
+</span></span><span class="line"><span class="cl">   +0x019 DbgRefTrace      : Pos 0, 1 Bit
+</span></span><span class="line"><span class="cl">   +0x019 DbgTracePermanent : Pos 1, 1 Bit
+</span></span><span class="line"><span class="cl">   +0x01a InfoMask         : UChar
+</span></span><span class="line"><span class="cl">   +0x01b Flags            : UChar
+</span></span><span class="line"><span class="cl">   +0x01b NewObject        : Pos 0, 1 Bit
+</span></span><span class="line"><span class="cl">   +0x01b KernelObject     : Pos 1, 1 Bit
+</span></span><span class="line"><span class="cl">   +0x01b KernelOnlyAccess : Pos 2, 1 Bit
+</span></span><span class="line"><span class="cl">   +0x01b ExclusiveObject  : Pos 3, 1 Bit
+</span></span><span class="line"><span class="cl">   +0x01b PermanentObject  : Pos 4, 1 Bit
+</span></span><span class="line"><span class="cl">   +0x01b DefaultSecurityQuota : Pos 5, 1 Bit
+</span></span><span class="line"><span class="cl">   +0x01b SingleHandleEntry : Pos 6, 1 Bit
+</span></span><span class="line"><span class="cl">   +0x01b DeletedInline    : Pos 7, 1 Bit
+</span></span><span class="line"><span class="cl">   +0x01c Reserved         : Uint4B
+</span></span><span class="line"><span class="cl">   +0x020 ObjectCreateInfo : Ptr64 _OBJECT_CREATE_INFORMATION
+</span></span><span class="line"><span class="cl">   +0x020 QuotaBlockCharged : Ptr64 Void
+</span></span><span class="line"><span class="cl">   +0x028 SecurityDescriptor : Ptr64 Void
+</span></span><span class="line"><span class="cl">   +0x030 Body             : _QUAD</span></span></code></pre></div></div>
+<p>那么<code>windbg</code>看一下这个结构, 判断类型主要的还是这个TypeIndex
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-38.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-38.png" alt="" width="1219" height="659" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+这里的解密可以看一下<code>ObGetObjectType</code>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-39.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-39.png" alt="" width="2076" height="229" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+那么实际上的解密就是<code>0xfa ^ 0x8f ^ 0x72 = 0x7</code>
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-40.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-40.png" alt="" width="1514" height="672" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+按照这个思路写的代码效果如下:
+<span class="figure"><a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-32.png" aria-label="Open image"><img src="/posts/dg-pass_anti%E5%88%86%E6%9E%90/image-32.png" alt="" width="1944" height="1155" loading="lazy" decoding="async"></a><span class="figcaption"></span></span></p>
+
+  </div>
+</div>
+
+  <nav class="post-nav" aria-label="More posts">
+    <a href="/posts/d3ctf_writeup/" rel="next"><span>Newer</span>D3CTF-WriteUp</a>
+  </nav>
+</article>
+</main>
+<footer class="site-footer">
+  <span>© L0x1c</span>
+  <span>Built with <a href="https://gohugo.io/" rel="noopener">Hugo</a> and <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener">PaperMod</a></span>
+</footer>
+<script defer src="/js/blog.5bb14e88d511b472c951e29d88d6af531c3ff2dbd858f4bbabdf0b781d0c3548.js" integrity="sha256-W7FOiNURtHLJUeKdiNavUxw/8tvYWPS7q98LeB0MNUg=" crossorigin="anonymous"></script>
+
+</body>
+
+</html>

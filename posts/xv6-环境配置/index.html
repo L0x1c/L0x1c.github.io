@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+
+<title>xv6 环境配置 vmare or docker | L0x1c&#39;s Blog</title>
+<meta name="description" content="xv6 环境配置问题 ( vmare or docker ) 配置的地址: https://pdos.csail.mit.edu/6.828/2020/tools.html 准备的系统： vmware &#43; ubuntu
+vmare mit的实验代码:
+git clone …">
+<meta name="author" content="L0x1c">
+<link rel="canonical" href="https://l0x1c.com/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/">
+<script>
+  (function () {
+    var theme = "light";
+    try { theme = localStorage.getItem("theme") || theme; } catch (e) {}
+    if (theme === "auto") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+
+<link rel="preload" href="/fonts/stix-two-text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/academic.min.25f533783bf9e2b6973352741aa6aac622a5a9384b80884cf1b0b51b0f3edbb2.css" integrity="sha256-JfUzeDv54raXM1J0GqaqxiKlqThLgIhM8bC1Gw8&#43;27I=" crossorigin="anonymous">
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" integrity="sha384-zh0CIslj+VczCZtlzBcjt5ppRcsAmDnRem7ESsYwWwg3m/OaJ2l4x7YBZl9Kxxib" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js" integrity="sha384-Rma6DA2IPUwhNxmrB/7S3Tno0YY7sFu9WSYMCuulLhIqYSGZ2gKCJWIqhBWqMQfh" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
+<script>
+  
+  function renderMath(element) {
+    if (typeof renderMathInElement !== "function") return;
+    renderMathInElement(element, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\[", right: "\\]", display: true},
+        {left: "$", right: "$", display: false},
+        {left: "\\(", right: "\\)", display: false}
+      ],
+      throwOnError: false
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function() { renderMath(document.body); });
+</script>
+<meta property="og:title" content="xv6 环境配置 vmare or docker" />
+<meta property="og:description" content="xv6 环境配置问题 ( vmare or docker )
+配置的地址: https://pdos.csail.mit.edu/6.828/2020/tools.html
+准备的系统： vmware &#43; ubuntu
+vmare
+mit的实验代码:
+git clone git://g.csail.mit.edu/xv6-labs-2020
+git checkout util
+这边遇见的坑大概网上都有解答，唯一的一个位置是，如果出现 user/sh.c:58:1: error 的问题修改代码" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://l0x1c.com/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/" />
+<meta property="og:image" content="https://l0x1c.com/images/papermod-cover.png" />
+<meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2025-10-12T19:54:10+08:00" />
+<meta property="article:modified_time" content="2025-10-12T19:54:10+08:00" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://l0x1c.com/images/papermod-cover.png" />
+<meta name="twitter:title" content="xv6 环境配置 vmare or docker"/>
+<meta name="twitter:description" content="xv6 环境配置问题 ( vmare or docker )
+配置的地址: https://pdos.csail.mit.edu/6.828/2020/tools.html
+准备的系统： vmware &#43; ubuntu
+vmare
+mit的实验代码:
+git clone git://g.csail.mit.edu/xv6-labs-2020
+git checkout util
+这边遇见的坑大概网上都有解答，唯一的一个位置是，如果出现 user/sh.c:58:1: error 的问题修改代码"/>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://l0x1c.com/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "xv6 环境配置 vmare or docker",
+      "item": "https://l0x1c.com/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "xv6 环境配置 vmare or docker",
+  "name": "xv6 环境配置 vmare or docker",
+  "description": "xv6 环境配置问题 ( vmare or docker ) 配置的地址: https://pdos.csail.mit.edu/6.828/2020/tools.html 准备的系统： vmware + ubuntu\nvmare mit的实验代码:\ngit clone git://g.csail.mit.edu/xv6-labs-2020 git checkout util 这边遇见的坑大概网上都有解答，唯一的一个位置是，如果出现 user/sh.c:58:1: error 的问题修改代码\n",
+  "keywords": [
+    
+  ],
+  "articleBody": "xv6 环境配置问题 ( vmare or docker ) 配置的地址: https://pdos.csail.mit.edu/6.828/2020/tools.html 准备的系统： vmware + ubuntu\nvmare mit的实验代码:\ngit clone git://g.csail.mit.edu/xv6-labs-2020 git checkout util 这边遇见的坑大概网上都有解答，唯一的一个位置是，如果出现 user/sh.c:58:1: error 的问题修改代码\n加入__attribute__((noreturn)) 即可，后面直接目录下make qemu就可以启动了\n配置gdb调试也有点繁琐，主要就是在这个目录下进行 make qemu-gdb，新开一个窗口，那个窗口运行 gdb\n举个例子用sleep\n这样就可以调试了，具体的一些命令可以看：https://pdos.csail.mit.edu/6.828/2019/lec/gdb_slides.pdf https://xv6.dgs.zone/tranlate_books/Use%20GUN%20Debugger.html\ndocker 因为后面准备看csapp lab的适合还是得用到docker去配置环境，所以索性就直接学一下，后面就可以直接用了\n直接网上下载docker就可以\ndocker pull ubuntu docker run -i -t -w /root --name ubuntu ubuntu bash # 连接ubuntu系统 docker start -i ubuntu apt-get update apt-get install vim 需要换个源\nvim /etc/apt/source.list #替换 deb http://mirrors.aliyun.com/ubuntu/ bionic main restricted universe multiverse deb http://mirrors.aliyun.com/ubuntu/ bionic-security main restricted universe multiverse deb http://mirrors.aliyun.com/ubuntu/ bionic-updates main restricted universe multiverse deb http://mirrors.aliyun.com/ubuntu/ bionic-proposed main restricted universe multiverse deb http://mirrors.aliyun.com/ubuntu/ bionic-backports main restricted universe multiverse deb-src http://mirrors.aliyun.com/ubuntu/ bionic main restricted universe multiverse deb-src http://mirrors.aliyun.com/ubuntu/ bionic-security main restricted universe multiverse deb-src http://mirrors.aliyun.com/ubuntu/ bionic-updates main restricted universe multiverse deb-src http://mirrors.aliyun.com/ubuntu/ bionic-proposed main restricted universe multiverse deb-src http://mirrors.aliyun.com/ubuntu/ bionic-backports main restricted universe multiverse 按照mit上面给的文档安装就行\nsudo apt-get install git build-essential gdb-multiarch qemu-system-misc gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu git clone git://g.csail.mit.edu/xv6-labs-2025 cd xv6-labs-2025 git checkout util make qemu 就可以安装成功了 需要配置一下ssh，后面和vscode联动的用的\n目录下创建一个makefile conn-docker: ssh -t root@localhost -p 20000 \"cd xv6-labs-2025; bash\" 配置ssh\napt-get install openssh-server vim /etc/ssh/sshd_config PermitRootLogin yes # 可以登录 root 用户 PubkeyAuthentication yes # 可以使用 ssh 公钥许可 AuthorizedKeysFile .ssh/authorized_keys # 公钥信息保存到文件 .ssh/authorized_keys 中 /etc/init.d/ssh restart 添加主机的 ssh 公钥\ndocker的ubuntu下 mkdir ~/.ssh touch ~/.ssh/authorized_keys mac下 ssh-keygen -t rsa cat id_rsa.pub 再把id_rsa.pub 的内容复制到 authorized_keys中 提交修改到镜像\ndocker ps -a docker commit -m 'add ssh' -a 'L0x1c' eacf5681c653 xv6-ssh docker image ls docker rm {没用的那个docker容器} 最终的docker容器\ndocker run -d -p 20000:22 --name xv6-lab xv6-ssh /usr/sbin/sshd -D 对应的vscode的配置就好很多了，安装ssh的那个插件配置一下就行\n就可以安心的改代码，看代码了\n进行gdb调试\ngdb-multiarch kernel/kernel # (gdb) 进入gdb后执行 set confirm off set architecture riscv:rv64 target remote localhost:25000 set riscv use-compressed-breakpoints yes 保存镜像到本地\ndocker export -o xv6-lab.rar xv6-labs ",
+  "wordCount" : "811",
+  "inLanguage": "en",
+  "image": "https://l0x1c.com/images/papermod-cover.png","datePublished": "2025-10-12T19:54:10+08:00",
+  "dateModified": "2025-10-12T19:54:10+08:00",
+  "author":{
+    "@type": "Person",
+    "name": "L0x1c"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://l0x1c.com/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "L0x1c's Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://l0x1c.com/favicon.ico"
+    }
+  }
+}
+</script>
+
+</head>
+
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="site-title" href="/" accesskey="h">L0x1c&rsquo;s Blog</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/archives/">Archive</a>
+    <a href="/categories/">Categories</a>
+    <a href="/tags/">Tags</a>
+    <a href="/search/" accesskey="/">Search</a>
+    <a href="/about/">About</a>
+    <button type="button" class="theme-toggle" id="theme-toggle" accesskey="t" title="Switch light / dark" aria-label="Switch between light and dark">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 1.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<main class="page" id="main">
+<article>
+  <header class="title-block">
+    <h1>xv6 环境配置 vmare or docker</h1>
+    <p class="byline">L0x1c</p>
+    <p class="dateline">
+      <time datetime="2025-10-12">2025-10-12</time> · 3 min
+    </p>
+  </header>
+  <div class="post-body">
+  
+<aside class="toc-rail">
+  <details class="toc">
+    <summary accesskey="c">Contents</summary>
+    <nav aria-label="Contents">
+      <ul>
+  <li><a href="#xv6-%e7%8e%af%e5%a2%83%e9%85%8d%e7%bd%ae%e9%97%ae%e9%a2%98--vmare-or-docker-">xv6 环境配置问题 ( vmare or docker )</a>
+    <ul>
+  <li><a href="#vmare">vmare</a>
+  </li>
+</ul>
+
+  </li>
+  <li><a href="#docker">docker</a>
+  </li>
+</ul>
+
+    </nav>
+  </details>
+</aside>
+
+  <div class="post-content">
+    <h1 id="xv6-环境配置问题--vmare-or-docker-">xv6 环境配置问题 ( vmare or docker )<a class="anchor" href="#xv6-环境配置问题--vmare-or-docker-" aria-label="Link to this section">§</a></h1>
+<p>配置的地址: <a href="https://pdos.csail.mit.edu/6.828/2020/tools.html">https://pdos.csail.mit.edu/6.828/2020/tools.html</a>
+准备的系统： vmware + ubuntu</p>
+<h2 id="vmare">vmare<a class="anchor" href="#vmare" aria-label="Link to this section">§</a></h2>
+<p>mit的实验代码:</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">git clone git://g.csail.mit.edu/xv6-labs-2020
+</span></span><span class="line"><span class="cl">git checkout util</span></span></code></pre></div></div>
+<p>这边遇见的坑大概网上都有解答，唯一的一个位置是，如果出现 user/sh.c:58:1: error 的问题修改代码</p>
+<figure class="figure"><a href="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image.png" aria-label="Open image"><img src="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image.png" alt="" width="1778" height="1430" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>加入__attribute__((noreturn)) 即可，后面直接目录下make qemu就可以启动了</p>
+<figure class="figure"><a href="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-1.png" aria-label="Open image"><img src="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-1.png" alt="" width="2156" height="1682" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>配置gdb调试也有点繁琐，主要就是在这个目录下进行 make qemu-gdb，新开一个窗口，那个窗口运行 gdb</p>
+<figure class="figure"><a href="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-2.png" aria-label="Open image"><img src="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-2.png" alt="" width="3260" height="1552" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>举个例子用sleep</p>
+<figure class="figure"><a href="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-3.png" aria-label="Open image"><img src="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-3.png" alt="" width="3244" height="1584" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>这样就可以调试了，具体的一些命令可以看：https://pdos.csail.mit.edu/6.828/2019/lec/gdb_slides.pdf
+<a href="https://xv6.dgs.zone/tranlate_books/Use%20GUN%20Debugger.html">https://xv6.dgs.zone/tranlate_books/Use%20GUN%20Debugger.html</a></p>
+<h1 id="docker">docker<a class="anchor" href="#docker" aria-label="Link to this section">§</a></h1>
+<p>因为后面准备看csapp lab的适合还是得用到docker去配置环境，所以索性就直接学一下，后面就可以直接用了</p>
+<p>直接网上下载docker就可以</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">docker pull ubuntu
+</span></span><span class="line"><span class="cl">docker run -i -t -w /root --name ubuntu ubuntu bash
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"># 连接ubuntu系统
+</span></span><span class="line"><span class="cl">docker start -i ubuntu
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">apt-get update
+</span></span><span class="line"><span class="cl">apt-get install vim</span></span></code></pre></div></div>
+<p>需要换个源</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">vim /etc/apt/source.list
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">#替换
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">deb http://mirrors.aliyun.com/ubuntu/ bionic main restricted universe multiverse
+</span></span><span class="line"><span class="cl">deb http://mirrors.aliyun.com/ubuntu/ bionic-security main restricted universe multiverse
+</span></span><span class="line"><span class="cl">deb http://mirrors.aliyun.com/ubuntu/ bionic-updates main restricted universe multiverse
+</span></span><span class="line"><span class="cl">deb http://mirrors.aliyun.com/ubuntu/ bionic-proposed main restricted universe multiverse
+</span></span><span class="line"><span class="cl">deb http://mirrors.aliyun.com/ubuntu/ bionic-backports main restricted universe multiverse
+</span></span><span class="line"><span class="cl">deb-src http://mirrors.aliyun.com/ubuntu/ bionic main restricted universe multiverse
+</span></span><span class="line"><span class="cl">deb-src http://mirrors.aliyun.com/ubuntu/ bionic-security main restricted universe multiverse
+</span></span><span class="line"><span class="cl">deb-src http://mirrors.aliyun.com/ubuntu/ bionic-updates main restricted universe multiverse
+</span></span><span class="line"><span class="cl">deb-src http://mirrors.aliyun.com/ubuntu/ bionic-proposed main restricted universe multiverse
+</span></span><span class="line"><span class="cl">deb-src http://mirrors.aliyun.com/ubuntu/ bionic-backports main restricted universe multiverse </span></span></code></pre></div></div>
+<p>按照mit上面给的文档安装就行</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">sudo apt-get install git build-essential gdb-multiarch qemu-system-misc gcc-riscv64-linux-gnu binutils-riscv64-linux-gnu 
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">git clone git://g.csail.mit.edu/xv6-labs-2025
+</span></span><span class="line"><span class="cl">cd xv6-labs-2025
+</span></span><span class="line"><span class="cl">git checkout util
+</span></span><span class="line"><span class="cl">make qemu</span></span></code></pre></div></div>
+<p>就可以安装成功了
+<span class="figure"><a href="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-4.png" aria-label="Open image"><img src="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-4.png" alt="" width="1732" height="2004" loading="lazy" decoding="async"></a><span class="figcaption"></span></span></p>
+<p>需要配置一下ssh，后面和vscode联动的用的</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">目录下创建一个makefile
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">conn-docker:
+</span></span><span class="line"><span class="cl">	ssh -t root@localhost -p 20000 &#34;cd xv6-labs-2025; bash&#34;</span></span></code></pre></div></div>
+<p>配置ssh</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">apt-get install openssh-server
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">vim /etc/ssh/sshd_config
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">PermitRootLogin yes # 可以登录 root 用户
+</span></span><span class="line"><span class="cl">PubkeyAuthentication yes # 可以使用 ssh 公钥许可
+</span></span><span class="line"><span class="cl">AuthorizedKeysFile  .ssh/authorized_keys # 公钥信息保存到文件 .ssh/authorized_keys 中
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">/etc/init.d/ssh restart</span></span></code></pre></div></div>
+<p>添加主机的 ssh 公钥</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">docker的ubuntu下
+</span></span><span class="line"><span class="cl">mkdir ~/.ssh
+</span></span><span class="line"><span class="cl">touch ~/.ssh/authorized_keys
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">mac下
+</span></span><span class="line"><span class="cl">ssh-keygen -t rsa
+</span></span><span class="line"><span class="cl">cat id_rsa.pub
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">再把id_rsa.pub 的内容复制到 authorized_keys中</span></span></code></pre></div></div>
+<p>提交修改到镜像</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">docker ps -a
+</span></span><span class="line"><span class="cl">docker commit -m &#39;add ssh&#39; -a &#39;L0x1c&#39; eacf5681c653 xv6-ssh
+</span></span><span class="line"><span class="cl">docker image ls
+</span></span><span class="line"><span class="cl">docker rm {没用的那个docker容器}</span></span></code></pre></div></div>
+<p>最终的docker容器</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">docker run -d -p 20000:22 --name xv6-lab xv6-ssh /usr/sbin/sshd -D</span></span></code></pre></div></div>
+<figure class="figure"><a href="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-5.png" aria-label="Open image"><img src="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-5.png" alt="" width="1718" height="350" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>对应的vscode的配置就好很多了，安装ssh的那个插件配置一下就行</p>
+<figure class="figure"><a href="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-7.png" aria-label="Open image"><img src="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-7.png" alt="" width="2592" height="690" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>就可以安心的改代码，看代码了</p>
+<figure class="figure"><a href="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-6.png" aria-label="Open image"><img src="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-6.png" alt="" width="3456" height="2062" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>进行gdb调试</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">gdb-multiarch kernel/kernel
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"># (gdb) 进入gdb后执行
+</span></span><span class="line"><span class="cl">set confirm off
+</span></span><span class="line"><span class="cl">set architecture riscv:rv64
+</span></span><span class="line"><span class="cl">target remote localhost:25000
+</span></span><span class="line"><span class="cl">set riscv use-compressed-breakpoints yes</span></span></code></pre></div></div>
+<figure class="figure"><a href="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-8.png" aria-label="Open image"><img src="/posts/xv6-%E7%8E%AF%E5%A2%83%E9%85%8D%E7%BD%AE/image-8.png" alt="" width="3456" height="2062" loading="lazy" decoding="async"></a><figcaption class="figcaption"></figcaption></figure><p>保存镜像到本地</p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">docker export -o xv6-lab.rar xv6-labs</span></span></code></pre></div></div>
+
+  </div>
+</div>
+
+  <nav class="post-nav" aria-label="More posts">
+    <a href="/posts/arm-%E6%B1%87%E7%BC%96/" rel="prev"><span>Older</span>Arm 汇编学习</a>
+    <a href="/posts/luadec/" rel="next"><span>Newer</span>unluac xxx_app 分析</a>
+  </nav>
+</article>
+</main>
+<footer class="site-footer">
+  <span>© L0x1c</span>
+  <span>Built with <a href="https://gohugo.io/" rel="noopener">Hugo</a> and <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener">PaperMod</a></span>
+</footer>
+<script defer src="/js/blog.5bb14e88d511b472c951e29d88d6af531c3ff2dbd858f4bbabdf0b781d0c3548.js" integrity="sha256-W7FOiNURtHLJUeKdiNavUxw/8tvYWPS7q98LeB0MNUg=" crossorigin="anonymous"></script>
+
+</body>
+
+</html>

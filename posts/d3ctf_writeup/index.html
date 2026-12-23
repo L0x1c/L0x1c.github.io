@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="index, follow">
+
+<title>D3CTF-WriteUp | L0x1c&#39;s Blog</title>
+<meta name="description" content="很久没打ctf了, 正好碰见周末有一点空, 就看了一下d3ctf和windows相关的题目
+locked-door 加的是vmp的壳子, 需要调试的话直接用TitanHide - &gt; https://github.com/mrexodia/TitanHide就可以调试起来, download后自行加个签名即可, 发现题 …">
+<meta name="author" content="L0x1c">
+<link rel="canonical" href="https://l0x1c.com/posts/d3ctf_writeup/">
+<script>
+  (function () {
+    var theme = "light";
+    try { theme = localStorage.getItem("theme") || theme; } catch (e) {}
+    if (theme === "auto") theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+  })();
+</script>
+
+<link rel="preload" href="/fonts/stix-two-text.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/academic.min.25f533783bf9e2b6973352741aa6aac622a5a9384b80884cf1b0b51b0f3edbb2.css" integrity="sha256-JfUzeDv54raXM1J0GqaqxiKlqThLgIhM8bC1Gw8&#43;27I=" crossorigin="anonymous">
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css" integrity="sha384-zh0CIslj+VczCZtlzBcjt5ppRcsAmDnRem7ESsYwWwg3m/OaJ2l4x7YBZl9Kxxib" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.js" integrity="sha384-Rma6DA2IPUwhNxmrB/7S3Tno0YY7sFu9WSYMCuulLhIqYSGZ2gKCJWIqhBWqMQfh" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/contrib/auto-render.min.js" integrity="sha384-hCXGrW6PitJEwbkoStFjeJxv+fSOOQKOPbJxSfM6G5sWZjAyWhXiTIIAmQqnlLlh" crossorigin="anonymous"></script>
+<script>
+  
+  function renderMath(element) {
+    if (typeof renderMathInElement !== "function") return;
+    renderMathInElement(element, {
+      delimiters: [
+        {left: "$$", right: "$$", display: true},
+        {left: "\\[", right: "\\]", display: true},
+        {left: "$", right: "$", display: false},
+        {left: "\\(", right: "\\)", display: false}
+      ],
+      throwOnError: false
+    });
+  }
+  document.addEventListener("DOMContentLoaded", function() { renderMath(document.body); });
+</script>
+<meta property="og:title" content="D3CTF-WriteUp" />
+<meta property="og:description" content="很久没打ctf了, 正好碰见周末有一点空, 就看了一下d3ctf和windows相关的题目
+locked-door
+加的是vmp的壳子, 需要调试的话直接用TitanHide - &gt; https://github.com/mrexodia/TitanHide就可以调试起来, download后自行加个签名即可, 发现题目有两个bin文件, 直接可以得到的思路是先dump, 因为一定要读取文件一定会调用readfile, 所以可以根据回溯找到关键位置进行调试
+
+通过readfile回溯已经找到了关键位置, 然后用过函数特征入口点来dump, 正常编程的也就那几个软件, 这个问题在之前我发过看雪的文章可以看一下, 可以看到这里很像入口点了, 看一个正常vs编译出来的程序
+
+
+比较后可以看很像入口点的位置, 直接dump设置oep, 这样dump后的逻辑就很清晰了
+
+可以看到一个算法, 本身程序对他们的校验的算法是一样的
+
+
+加密完的数据进行evp的校验
+
+校验过了后才可以走到正确的流程, 参数是key&#43;加密的bin里的data, 那直接替换一下, 就可以得到flag了
+" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://l0x1c.com/posts/d3ctf_writeup/" />
+<meta property="og:image" content="https://l0x1c.com/images/papermod-cover.png" />
+<meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2025-06-01T17:25:09+08:00" />
+<meta property="article:modified_time" content="2025-06-01T17:25:09+08:00" />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://l0x1c.com/images/papermod-cover.png" />
+<meta name="twitter:title" content="D3CTF-WriteUp"/>
+<meta name="twitter:description" content="很久没打ctf了, 正好碰见周末有一点空, 就看了一下d3ctf和windows相关的题目
+locked-door
+加的是vmp的壳子, 需要调试的话直接用TitanHide - &gt; https://github.com/mrexodia/TitanHide就可以调试起来, download后自行加个签名即可, 发现题目有两个bin文件, 直接可以得到的思路是先dump, 因为一定要读取文件一定会调用readfile, 所以可以根据回溯找到关键位置进行调试
+
+通过readfile回溯已经找到了关键位置, 然后用过函数特征入口点来dump, 正常编程的也就那几个软件, 这个问题在之前我发过看雪的文章可以看一下, 可以看到这里很像入口点了, 看一个正常vs编译出来的程序
+
+
+比较后可以看很像入口点的位置, 直接dump设置oep, 这样dump后的逻辑就很清晰了
+
+可以看到一个算法, 本身程序对他们的校验的算法是一样的
+
+
+加密完的数据进行evp的校验
+
+校验过了后才可以走到正确的流程, 参数是key&#43;加密的bin里的data, 那直接替换一下, 就可以得到flag了
+"/>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://l0x1c.com/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "D3CTF-WriteUp",
+      "item": "https://l0x1c.com/posts/d3ctf_writeup/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "D3CTF-WriteUp",
+  "name": "D3CTF-WriteUp",
+  "description": "很久没打ctf了, 正好碰见周末有一点空, 就看了一下d3ctf和windows相关的题目\nlocked-door 加的是vmp的壳子, 需要调试的话直接用TitanHide - \u0026gt; https://github.com/mrexodia/TitanHide就可以调试起来, download后自行加个签名即可, 发现题目有两个bin文件, 直接可以得到的思路是先dump, 因为一定要读取文件一定会调用readfile, 所以可以根据回溯找到关键位置进行调试 通过readfile回溯已经找到了关键位置, 然后用过函数特征入口点来dump, 正常编程的也就那几个软件, 这个问题在之前我发过看雪的文章可以看一下, 可以看到这里很像入口点了, 看一个正常vs编译出来的程序 比较后可以看很像入口点的位置, 直接dump设置oep, 这样dump后的逻辑就很清晰了 可以看到一个算法, 本身程序对他们的校验的算法是一样的 加密完的数据进行evp的校验 校验过了后才可以走到正确的流程, 参数是key+加密的bin里的data, 那直接替换一下, 就可以得到flag了 ",
+  "keywords": [
+    
+  ],
+  "articleBody": "很久没打ctf了, 正好碰见周末有一点空, 就看了一下d3ctf和windows相关的题目\nlocked-door 加的是vmp的壳子, 需要调试的话直接用TitanHide - \u003e https://github.com/mrexodia/TitanHide就可以调试起来, download后自行加个签名即可, 发现题目有两个bin文件, 直接可以得到的思路是先dump, 因为一定要读取文件一定会调用readfile, 所以可以根据回溯找到关键位置进行调试 通过readfile回溯已经找到了关键位置, 然后用过函数特征入口点来dump, 正常编程的也就那几个软件, 这个问题在之前我发过看雪的文章可以看一下, 可以看到这里很像入口点了, 看一个正常vs编译出来的程序 比较后可以看很像入口点的位置, 直接dump设置oep, 这样dump后的逻辑就很清晰了 可以看到一个算法, 本身程序对他们的校验的算法是一样的 加密完的数据进行evp的校验 校验过了后才可以走到正确的流程, 参数是key+加密的bin里的data, 那直接替换一下, 就可以得到flag了 d3rpg-revenge 这是一个游戏, 正好我是一个游戏安全的从业者, 直接打开ce开始干, 进入一个房间后, 他让我输入密码, 那么可以对密码的位置进行访问断点, 可以看到可以被很好的断下来 d3rpg.dll+50DEA这里的地址, 这个字符串很可疑, 去搜一下 module Scene_RPG class Secret_Class DELTA = | (($de1ta + 1) * 0xf0000000) def initialize(new_key) @key = str_to_longs(new_key) if @key.length \u003c 4 @key.length.upto(4) { |i| @key[i] = 0 } end end def self.str_to_longs(s, include_count = false) s = s.dup length = s.length ((4 - s.length % 4) \u0026 3).times { s \u003c\u003c \"\\0\" } unpacked = s.unpack('V*').collect { |n| int32 n } unpacked \u003c\u003c length if include_count unpacked end def str_to_longs(s, include_count = false) self.class.str_to_longs s, include_count end def self.longs_to_str(l, count_included = false) s = l.pack('V*') s = s[0...(l[-1])] if count_included s end def longs_to_str(l, count_included = false) self.class.longs_to_str l, count_included end def self.int32(n) n -= 4_294_967_296 while (n \u003e= 2_147_483_648) n += 4_294_967_296 while (n \u003c= -2_147_483_648) n.to_i end def int32(n) self.class.int32 n end def mx(z, y, sum, p, e) int32( ((z \u003e\u003e 5 \u0026 0x07FFFFFF) ^ (y \u003c\u003c 2)) + ((y \u003e\u003e 3 \u0026 0x1FFFFFFF) ^ (z \u003c\u003c 4)) ) ^ int32((sum ^ y) + (@key[(p \u0026 3) ^ e] ^ z)) end def self.encrypt(key, plaintext) self.new(key).encrypt(plaintext) end def encrypt(plaintext) return '' if plaintext.length == 0 v = str_to_longs(plaintext, true) v[1] = 0 if v.length == 1 n = v.length - 1 z = v[n] y = v[0] q = (6 + 52 / (n + 1)).floor sum = $de1ta * DELTA p = 0 while(0 \u003c= (q -= 1)) do sum = int32(sum + DELTA) e = sum \u003e\u003e 2 \u0026 3 n.times do |i| y = v[i + 1]; z = v[i] = int32(v[i] + mx(z, y, sum, i, e)) p = i end p += 1 y = v[0]; z = v[p] = int32(v[p] + mx(z, y, sum, p, e)) end longs_to_str(v).unpack('a*').pack('m').delete(\"\\n\") end def self.decrypt(key, ciphertext) self.new(key).decrypt(ciphertext) end end end def validate_flag(input_flag) c_flag = input_flag + \"\\0\" result = $check_flag.call(c_flag) result == 1 end def check flag = $game_party.actors[0].name key = Scene_RPG::Secret_Class.new('rpgmakerxp_D3CTF') cyphertext = key.encrypt(flag) if validate_flag(cyphertext) $game_variables[1] = 100 else $game_variables[1] = 0 end end def check1 flag = $game_party.actors[0].name if flag == \"ImPsw\" $game_variables[2] = 100 else $game_variables[2] = 0 end end 直接写python解密即可\nfrom regadgets import * data = decode_b64('LhVvfepywFIsHb8G8kNdu49J3k0=') key = b'rpgmakerxp_D3CTF' #xxtea decode data = xxtea_decrypt(data, key, delta=0xf1919810) print(data) #Y0u_R_RPG_M4st3r ",
+  "wordCount" : "926",
+  "inLanguage": "en",
+  "image": "https://l0x1c.com/images/papermod-cover.png","datePublished": "2025-06-01T17:25:09+08:00",
+  "dateModified": "2025-06-01T17:25:09+08:00",
+  "author":{
+    "@type": "Person",
+    "name": "L0x1c"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://l0x1c.com/posts/d3ctf_writeup/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "L0x1c's Blog",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://l0x1c.com/favicon.ico"
+    }
+  }
+}
+</script>
+
+</head>
+
+<body id="top">
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <a class="site-title" href="/" accesskey="h">L0x1c&rsquo;s Blog</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="/archives/">Archive</a>
+    <a href="/categories/">Categories</a>
+    <a href="/tags/">Tags</a>
+    <a href="/search/" accesskey="/">Search</a>
+    <a href="/about/">About</a>
+    <button type="button" class="theme-toggle" id="theme-toggle" accesskey="t" title="Switch light / dark" aria-label="Switch between light and dark">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.75" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M8 1.25a6.75 6.75 0 0 1 0 13.5z" fill="currentColor"/>
+      </svg>
+    </button>
+  </nav>
+</header>
+
+<main class="page" id="main">
+<article>
+  <header class="title-block">
+    <h1>D3CTF-WriteUp</h1>
+    <p class="byline">L0x1c</p>
+    <p class="dateline">
+      <time datetime="2025-06-01">2025-06-01</time> · 3 min
+    </p>
+  </header>
+  <div class="post-body">
+  
+<aside class="toc-rail">
+  <details class="toc">
+    <summary accesskey="c">Contents</summary>
+    <nav aria-label="Contents">
+      <ul>
+  <li><a href="#locked-door">locked-door</a>
+  </li>
+  <li><a href="#d3rpg-revenge">d3rpg-revenge</a>
+  </li>
+</ul>
+
+    </nav>
+  </details>
+</aside>
+
+  <div class="post-content">
+    <p>很久没打<code>ctf</code>了, 正好碰见周末有一点空, 就看了一下<code>d3ctf</code>和<code>windows</code>相关的题目</p>
+<h1 id="locked-door">locked-door<a class="anchor" href="#locked-door" aria-label="Link to this section">§</a></h1>
+<p>加的是<code>vmp</code>的壳子, 需要调试的话直接用<code>TitanHide - &gt; https://github.com/mrexodia/TitanHide</code>就可以调试起来, <code>download</code>后自行加个签名即可, 发现题目有两个<code>bin</code>文件, 直接可以得到的思路是先<code>dump</code>, 因为一定要读取文件一定会调用<code>readfile</code>, 所以可以根据回溯找到关键位置进行调试
+<span class="figure"><a href="/posts/d3ctf_writeup/image.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image.png" alt="" width="2559" height="1539" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+通过<code>readfile</code>回溯已经找到了关键位置, 然后用过函数特征入口点来<code>dump</code>, 正常编程的也就那几个软件, 这个问题在之前我发过看雪的文章可以看一下, 可以看到这里很像入口点了, 看一个正常<code>vs</code>编译出来的程序
+<span class="figure"><a href="/posts/d3ctf_writeup/image-1.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image-1.png" alt="" width="2559" height="1539" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<span class="figure"><a href="/posts/d3ctf_writeup/image-2.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image-2.png" alt="" width="1662" height="397" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+比较后可以看很像入口点的位置, 直接<code>dump</code>设置<code>oep</code>, 这样<code>dump</code>后的逻辑就很清晰了
+<span class="figure"><a href="/posts/d3ctf_writeup/image-3.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image-3.png" alt="" width="2361" height="1012" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+可以看到一个算法, 本身程序对他们的校验的算法是一样的
+<span class="figure"><a href="/posts/d3ctf_writeup/image-4.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image-4.png" alt="" width="2148" height="1066" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<span class="figure"><a href="/posts/d3ctf_writeup/image-6.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image-6.png" alt="" width="2179" height="1074" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+加密完的数据进行evp的校验
+<span class="figure"><a href="/posts/d3ctf_writeup/image-7.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image-7.png" alt="" width="2071" height="880" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+校验过了后才可以走到正确的流程, 参数是<code>key</code>+加密的<code>bin</code>里的<code>data</code>, 那直接替换一下, 就可以得到<code>flag</code>了
+<span class="figure"><a href="/posts/d3ctf_writeup/image-5.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image-5.png" alt="" width="2559" height="1039" loading="lazy" decoding="async"></a><span class="figcaption"></span></span></p>
+<h1 id="d3rpg-revenge">d3rpg-revenge<a class="anchor" href="#d3rpg-revenge" aria-label="Link to this section">§</a></h1>
+<p>这是一个游戏, 正好我是一个游戏安全的从业者, 直接打开<code>ce</code>开始干, 进入一个房间后, 他让我输入密码, 那么可以对密码的位置进行访问断点, 可以看到可以被很好的断下来
+<span class="figure"><a href="/posts/d3ctf_writeup/image-8.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image-8.png" alt="" width="2098" height="1246" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+<code>d3rpg.dll+50DEA</code>这里的地址, 这个字符串很可疑, 去搜一下
+<span class="figure"><a href="/posts/d3ctf_writeup/image-9.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image-9.png" alt="" width="1584" height="577" loading="lazy" decoding="async"></a><span class="figcaption"></span></span></p>
+<div class="listing"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-text" data-lang="text"><span class="line"><span class="cl">module Scene_RPG
+</span></span><span class="line"><span class="cl">  class Secret_Class
+</span></span><span class="line"><span class="cl">    DELTA =      | (($de1ta + 1) * 0xf0000000)
+</span></span><span class="line"><span class="cl">    def initialize(new_key)
+</span></span><span class="line"><span class="cl">      @key = str_to_longs(new_key)
+</span></span><span class="line"><span class="cl">      if @key.length &lt; 4
+</span></span><span class="line"><span class="cl">        @key.length.upto(4) { |i| @key[i] = 0 }
+</span></span><span class="line"><span class="cl">      end
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">    def self.str_to_longs(s, include_count = false)
+</span></span><span class="line"><span class="cl">      s = s.dup
+</span></span><span class="line"><span class="cl">      length = s.length
+</span></span><span class="line"><span class="cl">      ((4 - s.length % 4) &amp; 3).times { s &lt;&lt; &#34;\0&#34; }
+</span></span><span class="line"><span class="cl">      unpacked = s.unpack(&#39;V*&#39;).collect { |n| int32 n }
+</span></span><span class="line"><span class="cl">      unpacked &lt;&lt; length if include_count
+</span></span><span class="line"><span class="cl">      unpacked
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">    def str_to_longs(s, include_count = false)
+</span></span><span class="line"><span class="cl">      self.class.str_to_longs s, include_count
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">    def self.longs_to_str(l, count_included = false)
+</span></span><span class="line"><span class="cl">      s = l.pack(&#39;V*&#39;)
+</span></span><span class="line"><span class="cl">      s = s[0...(l[-1])] if count_included
+</span></span><span class="line"><span class="cl">      s
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">    def longs_to_str(l, count_included = false)
+</span></span><span class="line"><span class="cl">      self.class.longs_to_str l, count_included
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">    def self.int32(n)
+</span></span><span class="line"><span class="cl">      n -= 4_294_967_296 while (n &gt;= 2_147_483_648)
+</span></span><span class="line"><span class="cl">      n += 4_294_967_296 while (n &lt;= -2_147_483_648)
+</span></span><span class="line"><span class="cl">      n.to_i
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">    def int32(n)
+</span></span><span class="line"><span class="cl">      self.class.int32 n
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">    def mx(z, y, sum, p, e)
+</span></span><span class="line"><span class="cl">      int32(
+</span></span><span class="line"><span class="cl">        ((z &gt;&gt; 5 &amp; 0x07FFFFFF) ^ (y &lt;&lt; 2)) +
+</span></span><span class="line"><span class="cl">        ((y &gt;&gt; 3 &amp; 0x1FFFFFFF) ^ (z &lt;&lt; 4))
+</span></span><span class="line"><span class="cl">      ) ^ int32((sum ^ y) + (@key[(p &amp; 3) ^ e] ^ z))
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">    def self.encrypt(key, plaintext)
+</span></span><span class="line"><span class="cl">      self.new(key).encrypt(plaintext)
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">    def encrypt(plaintext)
+</span></span><span class="line"><span class="cl">      return &#39;&#39; if plaintext.length == 0
+</span></span><span class="line"><span class="cl">      v = str_to_longs(plaintext, true)
+</span></span><span class="line"><span class="cl">      v[1] = 0 if v.length == 1
+</span></span><span class="line"><span class="cl">      n = v.length - 1
+</span></span><span class="line"><span class="cl">      z = v[n]
+</span></span><span class="line"><span class="cl">      y = v[0]
+</span></span><span class="line"><span class="cl">      q = (6 + 52 / (n + 1)).floor
+</span></span><span class="line"><span class="cl">      sum = $de1ta * DELTA
+</span></span><span class="line"><span class="cl">      p = 0
+</span></span><span class="line"><span class="cl">      while(0 &lt;= (q -= 1)) do
+</span></span><span class="line"><span class="cl">        sum = int32(sum + DELTA)
+</span></span><span class="line"><span class="cl">        e = sum &gt;&gt; 2 &amp; 3
+</span></span><span class="line"><span class="cl">        n.times do |i|
+</span></span><span class="line"><span class="cl">          y = v[i + 1];
+</span></span><span class="line"><span class="cl">          z = v[i] = int32(v[i] + mx(z, y, sum, i, e))
+</span></span><span class="line"><span class="cl">          p = i
+</span></span><span class="line"><span class="cl">        end
+</span></span><span class="line"><span class="cl">        p += 1
+</span></span><span class="line"><span class="cl">        y = v[0];
+</span></span><span class="line"><span class="cl">        z = v[p] = int32(v[p] + mx(z, y, sum, p, e))
+</span></span><span class="line"><span class="cl">      end
+</span></span><span class="line"><span class="cl">      longs_to_str(v).unpack(&#39;a*&#39;).pack(&#39;m&#39;).delete(&#34;\n&#34;)
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">    def self.decrypt(key, ciphertext)
+</span></span><span class="line"><span class="cl">      self.new(key).decrypt(ciphertext)
+</span></span><span class="line"><span class="cl">    end
+</span></span><span class="line"><span class="cl">  end
+</span></span><span class="line"><span class="cl">end
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">def validate_flag(input_flag)
+</span></span><span class="line"><span class="cl">  c_flag = input_flag + &#34;\0&#34;
+</span></span><span class="line"><span class="cl">  result = $check_flag.call(c_flag)
+</span></span><span class="line"><span class="cl">  result == 1
+</span></span><span class="line"><span class="cl">end
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">def check
+</span></span><span class="line"><span class="cl">  flag = $game_party.actors[0].name
+</span></span><span class="line"><span class="cl">  key = Scene_RPG::Secret_Class.new(&#39;rpgmakerxp_D3CTF&#39;)
+</span></span><span class="line"><span class="cl">  cyphertext = key.encrypt(flag)
+</span></span><span class="line"><span class="cl">  if validate_flag(cyphertext)
+</span></span><span class="line"><span class="cl">    $game_variables[1] = 100
+</span></span><span class="line"><span class="cl">  else
+</span></span><span class="line"><span class="cl">    $game_variables[1] = 0
+</span></span><span class="line"><span class="cl">  end
+</span></span><span class="line"><span class="cl">end
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl">def check1
+</span></span><span class="line"><span class="cl">  flag = $game_party.actors[0].name
+</span></span><span class="line"><span class="cl">  if flag == &#34;ImPsw&#34;
+</span></span><span class="line"><span class="cl">    $game_variables[2] = 100
+</span></span><span class="line"><span class="cl">  else
+</span></span><span class="line"><span class="cl">    $game_variables[2] = 0
+</span></span><span class="line"><span class="cl">  end
+</span></span><span class="line"><span class="cl">end</span></span></code></pre></div></div>
+<p><span class="figure"><a href="/posts/d3ctf_writeup/image-10.png" aria-label="Open image"><img src="/posts/d3ctf_writeup/image-10.png" alt="" width="1579" height="412" loading="lazy" decoding="async"></a><span class="figcaption"></span></span>
+直接写<code>python</code>解密即可</p>
+<div class="listing" data-lang="python"><div class="highlight"><pre tabindex="0" class="chroma"><code class="language-python" data-lang="python"><span class="line"><span class="cl"><span class="kn">from</span> <span class="nn">regadgets</span> <span class="kn">import</span> <span class="o">*</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="n">data</span> <span class="o">=</span> <span class="n">decode_b64</span><span class="p">(</span><span class="s1">&#39;LhVvfepywFIsHb8G8kNdu49J3k0=&#39;</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="n">key</span> <span class="o">=</span> <span class="sa">b</span><span class="s1">&#39;rpgmakerxp_D3CTF&#39;</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">#xxtea decode</span>
+</span></span><span class="line"><span class="cl"><span class="n">data</span> <span class="o">=</span> <span class="n">xxtea_decrypt</span><span class="p">(</span><span class="n">data</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">delta</span><span class="o">=</span><span class="mh">0xf1919810</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl"><span class="nb">print</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>
+</span></span><span class="line"><span class="cl">
+</span></span><span class="line"><span class="cl"><span class="c1">#Y0u_R_RPG_M4st3r</span></span></span></code></pre></div></div>
+
+  </div>
+</div>
+
+  <nav class="post-nav" aria-label="More posts">
+    <a href="/posts/dg-pass_anti%E5%88%86%E6%9E%90/" rel="prev"><span>Older</span>关于CmRegisterCallback的检测/windows进程隐藏的问题</a>
+    <a href="/posts/minifilter/" rel="next"><span>Newer</span>minifilter</a>
+  </nav>
+</article>
+</main>
+<footer class="site-footer">
+  <span>© L0x1c</span>
+  <span>Built with <a href="https://gohugo.io/" rel="noopener">Hugo</a> and <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener">PaperMod</a></span>
+</footer>
+<script defer src="/js/blog.5bb14e88d511b472c951e29d88d6af531c3ff2dbd858f4bbabdf0b781d0c3548.js" integrity="sha256-W7FOiNURtHLJUeKdiNavUxw/8tvYWPS7q98LeB0MNUg=" crossorigin="anonymous"></script>
+
+</body>
+
+</html>
